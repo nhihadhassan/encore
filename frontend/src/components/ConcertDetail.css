@@ -162,7 +162,7 @@
 
 .app .stage-surface.concert-detail-overlay-stage {
   --detail-inline-padding: clamp(24px, 6.4vw, 92px);
-  background: radial-gradient(ellipse at 26% 28%, #172139 0%, #10141e 27%, #090a0d 72%);
+  background: radial-gradient(ellipse at 26% 28%, #172139 0%, #10141e 27%, var(--paint-grey-04-b) 72%);
   padding: clamp(30px, 4.45vw, 64px) var(--detail-inline-padding) 45px;
 }
 
@@ -312,7 +312,7 @@
   padding-right: 0;
   background: transparent;
   border: 0;
-  color: #ffb394;
+  color: var(--paint-orange-79-b);
   font: 700 0.75rem/1.4 var(--font-body);
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -358,7 +358,7 @@
   text-transform: uppercase;
 }
 
-.app .concert-detail-overlay-stage .detail-rating-primary > strong:not([data-tier]) { color: #ffb394 !important; }
+.app .concert-detail-overlay-stage .detail-rating-primary > strong:not([data-tier]) { color: var(--paint-orange-79-b) !important; }
 .app .concert-detail-overlay-stage .detail-rating-primary > strong {
   font: 900 clamp(55px, 5.3vw, 76px)/0.9 'Stage Condensed', sans-serif;
 }

@@ -1,3 +1,4 @@
+import './AlbumJournal.view.css'
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
 import { ArrowLeft, BookOpenText, Disc3, ExternalLink, Pencil, Star } from 'lucide-react'

@@ -1,0 +1,483 @@
+.album-journal-hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 28px;
+  min-height: 370px;
+  padding: 76px 42px 36px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--surface) 92%, transparent));
+}
+
+.album-back-button {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.album-back-button:hover {
+  color: var(--text);
+}
+
+.album-journal-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: 34px;
+  min-width: 0;
+}
+
+.album-journal-identity header {
+  min-width: 0;
+  padding-bottom: 8px;
+}
+
+.album-journal-identity h1 {
+  max-width: 18ch;
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+  font-size: 3.3rem;
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.album-journal-identity header > p {
+  margin-top: 10px;
+  color: var(--focus);
+  font-size: 1.35rem;
+  font-weight: 720;
+}
+
+.album-journal-identity header > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 24px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.album-journal-identity header > div span {
+  position: relative;
+}
+
+.album-journal-identity header > div span:not(:last-child)::after {
+  position: absolute;
+  right: -11px;
+  color: var(--text-subtle);
+  content: "·";
+}
+
+.album-journal-identity header > small {
+  display: block;
+  margin-top: 12px;
+  color: var(--text-subtle);
+}
+
+.album-journal-identity header > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 14px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.album-journal-identity header > a:hover {
+  color: var(--focus);
+}
+
+.album-overall-score {
+  align-self: end;
+  min-width: 150px;
+  padding: 20px 0 10px;
+  text-align: right;
+}
+
+.album-overall-score span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.album-overall-score strong {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--focus);
+  font-size: 3.2rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.album-overall-score small {
+  margin-left: 6px;
+  color: var(--text-subtle);
+}
+
+.album-review-tabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  min-height: 68px;
+  padding: 0 30px;
+  border-bottom: 1px solid var(--border);
+}
+
+.album-review-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 68px;
+  padding: 0 16px;
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  font-weight: 720;
+}
+
+.album-review-tabs button::after {
+  position: absolute;
+  right: 12px;
+  bottom: -1px;
+  left: 12px;
+  height: 2px;
+  background: transparent;
+  content: "";
+}
+
+.album-review-tabs button[aria-selected="true"] {
+  color: var(--text);
+}
+
+.album-review-tabs button[aria-selected="true"]::after {
+  background: var(--focus);
+}
+
+.album-review-tabs button > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--paint-grey-100);
+  background: var(--primary);
+  font-size: 0.75rem;
+}
+
+.album-review-tabs button small {
+  color: var(--text-subtle);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.album-journal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
+  min-height: 620px;
+}
+
+.album-track-table {
+  border-top: 1px solid var(--border);
+}
+
+.album-track-table-head,
+.album-track-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 88px 86px minmax(140px, 0.8fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.album-track-table-head {
+  min-height: 42px;
+  padding: 0 26px;
+  color: var(--text-subtle);
+  background: var(--surface-soft);
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.album-track-row {
+  min-height: 64px;
+  padding: 8px 26px;
+  border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.album-track-row:first-of-type {
+  border-top: 0;
+}
+
+.album-track-row > div {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.album-track-row > div > span {
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+}
+
+.album-track-row strong {
+  overflow: hidden;
+  font-size: 0.86rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.album-track-row small {
+  color: var(--text-subtle);
+  font-size: 0.72rem;
+}
+
+.album-track-row > span {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.album-track-row > p {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.album-review-avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--paint-grey-100);
+  background: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 760;
+}
+
+.album-reading-score {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 32px 0 4px;
+  color: var(--focus);
+}
+
+.album-reading-score svg {
+  align-self: center;
+  margin-right: 3px;
+}
+
+.album-reading-score strong {
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.album-reading-score span {
+  color: var(--text-subtle);
+}
+
+@media (max-width: 1180px) {
+  .album-journal-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+
+  .album-journal-hero {
+    grid-template-columns: 1fr;
+    padding: 76px 26px 28px;
+  }
+}
+
+@media (max-width: 900px) {
+
+  .album-journal-identity {
+    align-items: center;
+  }
+}
+
+@media (max-width: 900px) {
+
+  .album-journal-identity h1 {
+    font-size: 2.45rem;
+  }
+}
+
+@media (max-width: 900px) {
+
+  .album-overall-score {
+    padding: 0;
+    text-align: left;
+  }
+}
+
+@media (max-width: 900px) {
+
+  .album-overall-score strong {
+    font-size: 2.4rem;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-journal-identity {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-journal-identity h1 {
+    font-size: 2.2rem;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-review-tabs {
+    overflow-x: auto;
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-review-tabs button {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-track-table-head {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-track-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    padding: 14px 18px;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-track-row > div {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-track-row > span::before,
+  .album-track-row > p::before {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--text-subtle);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    content: attr(data-label);
+  }
+}
+
+@media (max-width: 720px) {
+
+  .album-track-row > p {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .album-journal-hero {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .album-back-button {
+    left: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .album-journal-identity header > div {
+    gap: 7px 14px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .album-journal-identity header > div span:not(:last-child)::after {
+    right: -9px;
+  }
+}
+
+.date-picker-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 10px;
+}
+
+.date-picker-nav strong {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.date-picker-weekdays {
+  display: grid;
+  margin-bottom: 4px;
+  grid-template-columns: repeat(7, 1fr);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.date-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.date-picker-day-today {
+  border-color: var(--primary);
+}
+
+.date-picker-day-selected {
+  border-color: var(--primary);
+  color: var(--paint-grey-100);
+  background: var(--primary);
+}

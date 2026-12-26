@@ -40,6 +40,7 @@ from backend.supabase_rest import (
     SupabaseRestError,
     get_rest_client,
 )
+from backend.write_limit import limit_writes
 
 router = APIRouter(prefix="/v1", tags=["library"])
 
@@ -561,7 +562,7 @@ def export_concerts_csv(
     )
 
 
-@router.post("/concerts", response_model=MutationResponse)
+@router.post("/concerts", response_model=MutationResponse, dependencies=[Depends(limit_writes)])
 def create_concert(
     payload: ConcertCreate,
     idempotency_key: UUID = Header(alias="Idempotency-Key"),
@@ -635,7 +636,9 @@ def create_concert(
         raise _translate_rest(exc) from exc
 
 
-@router.patch("/concerts/{concert_id}", response_model=MutationResponse)
+@router.patch(
+    "/concerts/{concert_id}", response_model=MutationResponse, dependencies=[Depends(limit_writes)]
+)
 def update_concert(
     concert_id: UUID,
     payload: ConcertUpdate,
@@ -691,7 +694,9 @@ def update_concert(
         raise _translate_rest(exc) from exc
 
 
-@router.delete("/concerts/{concert_id}", response_model=MutationResponse)
+@router.delete(
+    "/concerts/{concert_id}", response_model=MutationResponse, dependencies=[Depends(limit_writes)]
+)
 def delete_concert(
     concert_id: UUID,
     expected_row_version: int,
@@ -749,7 +754,11 @@ def delete_concert(
         raise _translate_rest(exc) from exc
 
 
-@router.put("/concerts/{concert_id}/attendees", response_model=MutationResponse)
+@router.put(
+    "/concerts/{concert_id}/attendees",
+    response_model=MutationResponse,
+    dependencies=[Depends(limit_writes)],
+)
 def update_attendees(
     concert_id: UUID,
     payload: AttendanceWrite,
@@ -839,7 +848,11 @@ def update_attendees(
         raise _translate_rest(exc) from exc
 
 
-@router.put("/concerts/{concert_id}/review", response_model=MutationResponse)
+@router.put(
+    "/concerts/{concert_id}/review",
+    response_model=MutationResponse,
+    dependencies=[Depends(limit_writes)],
+)
 def update_review(
     concert_id: UUID,
     payload: ReviewWrite,

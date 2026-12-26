@@ -11,6 +11,7 @@ from pathlib import Path
 
 from sync.cloud import fetch_library
 from sync.config import atomic_write_text, backup_home, load_config, state_path
+from sync.database_dump import dump_database
 from sync.destinations import mirror_to_google, mirror_to_supabase
 from sync.storage import build_dataset, write_backup_artifacts
 
@@ -78,6 +79,7 @@ def run_backup(*, scheduled: bool, render_dir: Path | None = None) -> int:
             scheduled
             and state.get("source") == config.source_label
             and state.get("mirrors", {}) == mirrors
+            and state.get("full_database_dump", False) == config.full_database_dump
             and not backup_is_due(state, now)
         ):
             LOGGER.info("Backup is current; scheduled catch-up skipped")
@@ -96,6 +98,7 @@ def run_backup(*, scheduled: bool, render_dir: Path | None = None) -> int:
             "last_local_success_at": fetched_at.isoformat(),
             "source": config.source_label,
             "mirrors": mirrors,
+            "full_database_dump": config.full_database_dump,
             "sqlite_path": str(artifacts.sqlite_path),
             "workbook_path": str(artifacts.workbook_path),
             "archive_path": str(artifacts.archive_path),
@@ -110,6 +113,20 @@ def run_backup(*, scheduled: bool, render_dir: Path | None = None) -> int:
             artifacts.counts["albums"],
         )
         errors = []
+        if config.full_database_dump:
+            try:
+                dump = dump_database(
+                    config.database_url,
+                    config.data_dir / "backups" / "database",
+                    now=fetched_at,
+                    pg_bin_dir=config.pg_bin_dir,
+                )
+            except Exception as exc:
+                errors.append("database_dump")
+                LOGGER.error("Database dump failed (%s)", type(exc).__name__)
+            else:
+                state["database_dump_path"] = str(dump)
+                LOGGER.info("Database dump complete")
         for name in mirrors:
             try:
                 if name == "supabase":

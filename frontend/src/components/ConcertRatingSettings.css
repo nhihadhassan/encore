@@ -2,7 +2,7 @@
   max-width: 780px;
   min-height: 60vh;
   padding: 48px clamp(18px, 5vw, 50px) 64px;
-  color: #f5eee7;
+  color: var(--paint-orange-93);
 }
 .encore-settings h1 {
   margin: 0 0 30px;
@@ -40,15 +40,15 @@
   background: #ffffff08;
 }
 .encore-scale-options label:has(:checked) {
-  border-color: #ff966f;
+  border-color: var(--paint-orange-72);
   background: #ff966f14;
 }
 .encore-settings input {
-  accent-color: #ff966f;
+  accent-color: var(--paint-orange-72);
 }
 .encore-scale-options small {
   display: block;
-  color: #c9b9bb;
+  color: var(--paint-red-76);
   margin-top: 3px;
 }
 .encore-rating-guide {
@@ -59,7 +59,7 @@
 .encore-rating-guide p,
 .encore-settings-note {
   margin: 0;
-  color: #c9b9bb;
+  color: var(--paint-red-76);
 }
 .encore-settings-note {
   margin-top: 26px;
@@ -78,7 +78,7 @@
 }
 .encore-rating-tiers dd {
   margin: 0;
-  color: #c9b9bb;
+  color: var(--paint-red-76);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
