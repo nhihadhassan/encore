@@ -1,3 +1,4 @@
+import './AlbumReviewStudio.view.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,

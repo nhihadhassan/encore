@@ -1,0 +1,31 @@
+.artwork-dialog-shell {
+  max-width: 760px;
+}
+
+.artwork-picker-fast {
+  margin-top: 12px;
+}
+
+.artwork-artist-only {
+  justify-self: start;
+}
+
+.artwork-results-large {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.artwork-preview-large {
+  min-height: 190px;
+  margin-top: 12px;
+}
+
+.artwork-preview-large img {
+  height: 210px;
+}
+
+@media (max-width: 720px) {
+
+  .artwork-results-large {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
