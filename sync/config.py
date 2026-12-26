@@ -4,7 +4,7 @@ import json
 import os
 import re
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from uuid import UUID
 
@@ -56,6 +56,12 @@ class BackupConfig:
     library_id: str = ""
     full_database_dump: bool = False
     pg_bin_dir: str = ""
+    # Checkout the scheduled job runs from, when it is not ``project_root``.
+    code_root: str = ""
+    media_backup: bool = False
+    r2_account_id: str = ""
+    r2_access_key_id: str = ""  # The secret is kept in the macOS Keychain.
+    r2_bucket: str = "encore-photos"
     version: int = CONFIG_VERSION
 
     @property
@@ -105,6 +111,13 @@ class BackupConfig:
                 raise ValueError("Google Sheets credentials must point to an existing file")
         if self.full_database_dump and self.data_provider != "neon":
             raise ValueError("The full database dump requires the Neon data provider")
+        if self.media_backup:
+            if not re.fullmatch(r"[a-f0-9]{32}", self.r2_account_id):
+                raise ValueError("The media backup requires a Cloudflare account ID")
+            if not self.r2_access_key_id or not self.r2_bucket:
+                raise ValueError("The media backup requires an R2 access key and bucket")
+        if self.code_root and not (Path(self.code_root) / "sync" / "backup.py").is_file():
+            raise ValueError(f"No backup code at: {self.code_root}")
         if self.library_id:
             if self.data_provider != "neon":
                 raise ValueError("Library-scoped backup requires the Neon data provider")
@@ -141,6 +154,9 @@ def load_config() -> BackupConfig:
         raise FileNotFoundError(
             f"Backup configuration is missing. Run python -m sync.launchd install first: {path}"
         )
-    config = BackupConfig(**json.loads(path.read_text(encoding="utf-8")))
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    # Settings written by newer code are ignored rather than stopping the backup.
+    known = {field.name for field in fields(BackupConfig)}
+    config = BackupConfig(**{name: value for name, value in stored.items() if name in known})
     config.validate()
     return config

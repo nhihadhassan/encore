@@ -575,7 +575,7 @@ def _prepare_workbook_runtime(config: BackupConfig) -> Path:
     if not modules_link.is_dir():
         raise RuntimeError(f"Workbook runtime is invalid: {modules_link}")
     builder = runtime / "workbook_builder.mjs"
-    shutil.copy2(config.root / "sync" / "workbook_builder.mjs", builder)
+    shutil.copy2(Path(__file__).with_name("workbook_builder.mjs"), builder)
     return builder
 
 
