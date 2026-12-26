@@ -116,6 +116,11 @@ def main() -> None:
         "deployed backend's environment.",
     )
     install_parser.add_argument("--mirror-supabase", action="store_true")
+    install_parser.add_argument(
+        "--full-database-dump",
+        action="store_true",
+        help="Also dump every account's data with pg_dump (Neon only).",
+    )
     install_parser.add_argument("--google-spreadsheet-id", default="")
     install_parser.add_argument("--google-credentials-file", type=Path)
     install_parser.add_argument(
@@ -134,6 +139,9 @@ def main() -> None:
     )
     sync_parser.add_argument("--google-spreadsheet-id", default="")
     sync_parser.add_argument("--google-credentials-file", type=Path)
+    subparsers.add_parser(
+        "enable-database-dump", help="Also dump every account's data on each run."
+    )
     subparsers.add_parser("status")
     subparsers.add_parser("uninstall")
     args = parser.parse_args()
@@ -148,6 +156,7 @@ def main() -> None:
             database_url=args.database_url,
             public_user_id=args.public_user_id,
             mirror_supabase=args.mirror_supabase,
+            full_database_dump=args.full_database_dump,
             google_spreadsheet_id=args.google_spreadsheet_id,
             google_credentials_file=(
                 str(args.google_credentials_file.expanduser().resolve())
@@ -190,6 +199,9 @@ def main() -> None:
             ) from None
         save_config(config)
         print(f"Updated {LABEL}. The next backup will read Neon.")
+    elif args.command == "enable-database-dump":
+        save_config(replace(load_config(), full_database_dump=True))
+        print(f"Updated {LABEL}. The next backup will include a full database dump.")
     elif args.command == "uninstall":
         uninstall()
         print(f"Uninstalled {LABEL}")

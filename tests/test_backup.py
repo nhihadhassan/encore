@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import sqlite3
+import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
+from sync import database_dump
 from sync.backup import backup_is_due
 from sync.cloud import _rest_client
 from sync.config import BackupConfig
+from sync.database_dump import connection_environment
 from sync.launchd import LABEL, build_plist, configured_executable
 from sync.storage import build_dataset, prune_archives, verify_sqlite, write_sqlite_atomic
 
@@ -378,3 +381,39 @@ def test_supabase_is_written_from_same_dataset_and_verified(
         ("GET", destinations.SNAPSHOT_TABLE),
         ("GET", destinations.SNAPSHOT_TABLE),
     ]
+
+
+def test_dump_connection_stays_out_of_arguments() -> None:
+    environment = connection_environment(
+        "postgresql://owner:p%40ss@ep-x-pooler.region.example.com/encore?sslmode=require"
+    )
+    assert environment["PGPASSWORD"] == "p@ss"
+    assert environment["PGHOST"] == "ep-x.region.example.com"
+    assert environment["PGSSLMODE"] == "require"
+    assert environment["PGDATABASE"] == "encore"
+
+
+def test_dump_keeps_newest_and_leaves_nothing_behind_on_failure(tmp_path, monkeypatch) -> None:
+    def fake_run(arguments, **_):
+        if "--file" in arguments:
+            assert not any("secret" in value for value in arguments)
+            Path(arguments[arguments.index("--file") + 1]).write_bytes(b"dump")
+
+    monkeypatch.setattr(database_dump, "find_pg_tool", lambda name, _="": name)
+    monkeypatch.setattr(database_dump.subprocess, "run", fake_run)
+    url = "postgresql://owner:secret@db.example.com/encore"
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    for day in range(3):
+        database_dump.dump_database(url, tmp_path, now=start + timedelta(days=day), retain=2)
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "encore-20260102-000000.dump",
+        "encore-20260103-000000.dump",
+    ]
+
+    def failing_run(arguments, **_):
+        raise subprocess.CalledProcessError(1, arguments)
+
+    monkeypatch.setattr(database_dump.subprocess, "run", failing_run)
+    with pytest.raises(subprocess.CalledProcessError):
+        database_dump.dump_database(url, tmp_path, now=start + timedelta(days=9), retain=2)
+    assert len(list(tmp_path.iterdir())) == 2

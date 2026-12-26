@@ -1,3 +1,4 @@
+import './LiveWrapped.view.css'
 import { useMemo, useState, type CSSProperties, type MouseEvent } from 'react'
 import { Dropdown } from './Dropdown'
 import { Download, MapPin, Share2, Sparkles, Star, Ticket, Users } from 'lucide-react'

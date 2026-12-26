@@ -11,7 +11,7 @@
   --focus: #ffc79c;
   color-scheme: dark;
   color: var(--text);
-  background: #090a0d;
+  background: var(--paint-grey-04-b);
   overflow: clip;
   isolation: isolate;
   padding-bottom: 40px;
@@ -22,7 +22,7 @@
 }
 .stage-page button:focus-visible,
 .stage-page a:focus-visible {
-  outline: 2px solid #ffd1ad;
+  outline: 2px solid var(--paint-orange-84-b);
   outline-offset: 5px;
 }
 .stage-page button:disabled {
@@ -34,8 +34,8 @@
   gap: 12px;
   border: 0;
   border-radius: 3px;
-  background: #f3e9df;
-  color: #171218;
+  background: var(--paint-orange-91);
+  color: var(--paint-grey-08);
   padding: 15px 23px;
   font-size: 13px;
   font-weight: 700;
@@ -45,7 +45,7 @@
     transform 0.3s;
 }
 .stage-page .stage-action:hover {
-  background: #ffcca6;
+  background: var(--paint-orange-83);
   box-shadow: 0 0 35px #ff674950;
   transform: translateY(-3px);
 }
@@ -66,7 +66,7 @@
   gap: 8px;
   font-size: 12px;
   text-decoration: none;
-  color: #d8cbdc;
+  color: var(--paint-violet-83);
   min-height: 44px;
 }
 .stage-toolbar > .stage-archive-jump-toolbar { display: none; }
@@ -78,7 +78,7 @@
 }
 .stage-toolbar .cinema-motion-toggle {
   position: static;
-  color: #e9dce7;
+  color: var(--paint-pink-89);
   background: #ffffff08;
   border-color: #ffffff25;
 }
@@ -97,7 +97,7 @@
   inset: 0;
   background:
     linear-gradient(90deg, #0c0b12df, transparent 85%),
-    linear-gradient(0deg, #090a0d, transparent 55%);
+    linear-gradient(0deg, var(--paint-grey-04-b), transparent 55%);
   z-index: -2;
 }
 .stage-backdrop {
@@ -189,12 +189,12 @@
   text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  color: #f5eee7;
+  color: var(--paint-orange-93);
   outline: none;
 }
 .stage-hero h1 span {
   display: block;
-  -webkit-text-stroke: 1px #f5eee7;
+  -webkit-text-stroke: 1px var(--paint-orange-93);
   color: transparent;
   margin-top: 12px;
 }
@@ -545,7 +545,7 @@
 .stage-review-queue small {
   display: block;
   margin-top: 2px;
-  color: #d4c8bd;
+  color: var(--paint-orange-79);
 }
 .stage-review-queue button {
   flex-shrink: 0;
@@ -556,7 +556,7 @@
   background: #ffffff0a;
 }
 .stage-review-queue button[aria-disabled='true'] {
-  color: #d4c8bd;
+  color: var(--paint-orange-79);
   cursor: default;
 }
 .stage-page .field > span {
@@ -618,7 +618,7 @@
   letter-spacing: -0.026em;
   color: transparent;
   -webkit-text-stroke: 1.7px rgb(228 207 198 / 44%);
-  mask-image: linear-gradient(#000 12%, #000 40%, #0009 68%, transparent 99%);
+  mask-image: linear-gradient(var(--paint-grey-00) 12%, var(--paint-grey-00) 40%, #0009 68%, transparent 99%);
 }
 .stage-archive-year .stage-posters {
   position: relative;
@@ -717,7 +717,7 @@
   text-transform: uppercase;
   letter-spacing: -0.018em;
   overflow-wrap: anywhere;
-  color: #f5eee7;
+  color: var(--paint-orange-93);
 }
 .stage-poster-rating {
   position: absolute;
@@ -731,7 +731,7 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
   text-align: right;
-  text-shadow: 0 2px 12px #090a0d, 0 0 28px #090a0dcc;
+  text-shadow: 0 2px 12px var(--paint-grey-04-b), 0 0 28px #090a0dcc;
   transition: color 0.25s, transform 0.25s;
 }
 .stage-poster-rating::after {
@@ -747,7 +747,7 @@
 .stage-poster-rating[data-tier]::after { background: var(--badge-light); }
 .stage-poster:hover .stage-poster-rating,
 .stage-poster:focus-within .stage-poster-rating {
-  color: #ffcfac;
+  color: var(--paint-orange-84);
   transform: translateY(-2px);
 }
 .stage-poster-status {
@@ -756,7 +756,7 @@
   right: 16px;
   padding: 6px 8px;
   background: #090a0dcc;
-  color: #f5eee7;
+  color: var(--paint-orange-93);
   font: 0.75rem/1.35 var(--font-data);
 }
 .stage-poster-meta {
@@ -912,12 +912,12 @@
   margin: 0;
   border: 0;
   padding: 0;
-  background: #090a0d;
+  background: var(--paint-grey-04-b);
   color: var(--text);
   overflow: auto;
 }
 .stage-replay::backdrop {
-  background: #090a0d;
+  background: var(--paint-grey-04-b);
 }
 .stage-replay-top {
   position: absolute;
@@ -934,7 +934,7 @@
 .stage-replay button {
   border: 1px solid #ffffff35;
   background: #1a1720d9;
-  color: #f5eee7;
+  color: var(--paint-orange-93);
   border-radius: 30px;
   min-width: 44px;
   min-height: 44px;
@@ -987,7 +987,7 @@
   text-transform: uppercase;
   margin: 25px 0;
   overflow-wrap: anywhere;
-  color: #f5eee7;
+  color: var(--paint-orange-93);
 }
 .stage-replay-copy p {
   color: #c8b7c7;

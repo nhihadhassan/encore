@@ -1,7 +1,7 @@
 .encore-preview .setup { width: min(100%, 32rem); margin-inline: auto; padding: 0; }
 .setup-progress { display: flex; gap: .35rem; margin-bottom: 1.2rem; }
 .setup-progress i { flex: 1; height: 4px; border-radius: 4px; background: #332a2f; transition: background .3s ease; }
-.setup-progress i[data-done='true'] { background: #ff7149; }
+.setup-progress i[data-done='true'] { background: var(--paint-red-64-b); }
 
 .setup-pass {
   display: grid;
@@ -15,7 +15,7 @@
   box-shadow: 0 18px 40px #0009;
   overflow-wrap: anywhere;
 }
-.setup-pass-title { font: 900 2.4rem/.95 'Stage Condensed', 'Arial Narrow', sans-serif; color: #ffc36b; text-transform: uppercase; }
+.setup-pass-title { font: 900 2.4rem/.95 'Stage Condensed', 'Arial Narrow', sans-serif; color: var(--paint-orange-71); text-transform: uppercase; }
 .setup-pass span:not(.setup-pass-title) { color: var(--encore-muted); font-size: .85rem; }
 
 .encore-preview .setup-count { margin: 1.4rem 0 .3rem; color: var(--encore-muted); font-size: .85rem; }
@@ -35,8 +35,8 @@
   background: var(--encore-surface);
   color: var(--encore-ink);
 }
-.encore-preview .setup .setup-chips button[aria-pressed='true'] { border-color: #ff7149; background: #ff7149; color: #1a0d09; font-weight: 700; }
-.encore-preview .setup input[type='range'] { width: 100%; min-height: 44px; accent-color: #ff7149; }
+.encore-preview .setup .setup-chips button[aria-pressed='true'] { border-color: var(--paint-red-64-b); background: var(--paint-red-64-b); color: #1a0d09; font-weight: 700; }
+.encore-preview .setup input[type='range'] { width: 100%; min-height: 44px; accent-color: var(--paint-red-64-b); }
 .encore-preview .setup .setup-check { display: flex; align-items: flex-start; gap: .6rem; }
 .setup-check input { flex: 0 0 1.1rem; height: 1.1rem; margin-top: .15rem; }
 .setup-note { color: var(--encore-muted); font-size: .85rem; }
@@ -51,8 +51,8 @@
   min-height: 48px;
   border: 0;
   border-radius: .35rem;
-  background: #f0dfd1;
-  color: #1c1217;
+  background: var(--paint-orange-88);
+  color: var(--paint-grey-09-b);
   font-weight: 700;
   text-decoration: none;
 }

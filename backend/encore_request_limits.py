@@ -6,6 +6,7 @@ from collections.abc import Callable
 from contextlib import contextmanager
 from typing import Literal
 
+import psycopg
 from fastapi import HTTPException, Request
 
 from backend.friends_routes import account
@@ -13,13 +14,14 @@ from backend.identity import current_user
 from backend.settings import commercial_enabled, legacy_auth_enabled
 from backend.supabase_rest import get_rest_client
 
-Operation = Literal["upload", "download", "message", "report", "discovery", "social"]
+Operation = Literal["upload", "download", "message", "report", "discovery", "social", "write"]
 REQUESTS_PER_MINUTE: dict[Operation, int] = {
     "upload": 20,  # Room for a full recap picked at once.
     "download": 60,
     "message": 15,
     "report": 8,
     "social": 40,  # Likes, comments and shares.
+    "write": 240,  # Concert and album saves. Roomy enough for a long offline queue.
     "discovery": 40,  # Shared by Discover and every search that asks an outside service.
 }
 DEPLOYMENT_MEDIA_REQUESTS_PER_MINUTE: dict[Operation, int] = {"upload": 40, "download": 240}
@@ -68,24 +70,30 @@ def reserve_request(request: Request, operation: Operation) -> None:
     with contextmanager(get_rest_client)(user) as data:
         rest = account(data)
         with rest._connection() as connection:
-            allowed = connection.execute(
-                """
-                insert into public.encore_request_limits as rates
-                    (member_id, operation, window_start, requests)
-                values (%s, %s, statement_timestamp(), 1)
-                on conflict (member_id, operation) do update
-                set window_start = case
-                        when rates.window_start + interval '1 minute' <= excluded.window_start
-                        then excluded.window_start else rates.window_start end,
-                    requests = case
-                        when rates.window_start + interval '1 minute' <= excluded.window_start
-                        then 1 else rates.requests + 1 end
-                where rates.window_start + interval '1 minute' <= excluded.window_start
-                    or rates.requests < %s
-                returning 1
-                """,
-                (user.user_id, operation, REQUESTS_PER_MINUTE[operation]),
-            ).fetchone()
+            try:
+                allowed = connection.execute(
+                    """
+                    insert into public.encore_request_limits as rates
+                        (member_id, operation, window_start, requests)
+                    values (%s, %s, statement_timestamp(), 1)
+                    on conflict (member_id, operation) do update
+                    set window_start = case
+                            when rates.window_start + interval '1 minute' <= excluded.window_start
+                            then excluded.window_start else rates.window_start end,
+                        requests = case
+                            when rates.window_start + interval '1 minute' <= excluded.window_start
+                            then 1 else rates.requests + 1 end
+                    where rates.window_start + interval '1 minute' <= excluded.window_start
+                        or rates.requests < %s
+                    returning 1
+                    """,
+                    (user.user_id, operation, REQUESTS_PER_MINUTE[operation]),
+                ).fetchone()
+            except psycopg.errors.CheckViolation:
+                # The database has not been told about this kind of limit yet.
+                if operation != "write":
+                    raise
+                return
             if allowed is not None:
                 retry = _reserve_media_transfer(connection, operation)
                 if retry is None:

@@ -1,3 +1,4 @@
+import './BackupRestoreDialog.view.css'
 import { useRef, useState } from 'react'
 import { FileUp, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { previewBackup, restoreBackup } from '../lib/api'
