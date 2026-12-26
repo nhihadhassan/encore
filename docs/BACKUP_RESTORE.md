@@ -9,7 +9,7 @@ when each is configured. Backup destinations never write into production or into
 
 **Scope:** the SQLite and Excel files hold one library's concerts and albums. Turning on the
 [full database dump](#full-database-dump) adds every account's data, including messages and
-groups. Photo and video files live in the media bucket and are never included.
+groups. Turning on the [media backup](#photos-and-clips) adds photo and video files.
 
 The LaunchAgent label is `com.nhihad.concert-tracker-backup`. It runs at 2:00 AM in the Mac's
 local timezone, currently `America/Toronto`, and runs a catch-up check at login. Catch-up skips
@@ -158,3 +158,39 @@ pg_restore --no-owner --no-privileges --dbname encore_restore_check data/backups
 ```
 
 Uninstalling removes the LaunchAgent but preserves config, logs, and all recovery copies.
+
+## Photos and clips
+
+Create an R2 API token in Cloudflare with **Object Read only** permission for the
+`encore-photos` bucket, then run this and paste the secret when asked. The secret is stored in the
+macOS Keychain, not in the config file.
+
+```bash
+.venv/bin/python -m sync.launchd enable-media-backup \
+  --account-id "YOUR_CLOUDFLARE_ACCOUNT_ID" --access-key-id "YOUR_R2_ACCESS_KEY_ID"
+```
+
+Each run downloads new files to `data/backups/media`. A file removed from the bucket is kept for
+30 days and then removed from the Mac too.
+
+## Load a dump outside Neon
+
+Neon adds a setting that other PostgreSQL servers reject. Convert the dump first, then load it
+into an empty database:
+
+```bash
+.venv/bin/python -m sync.database_dump data/backups/database/encore-DATE.dump restore.sql
+psql --dbname "postgresql://localhost/encore_restore" --file restore.sql
+```
+
+Two messages about a missing `neon_superuser` role are expected and lose no data.
+
+## Run from a separate checkout
+
+The scheduled job can run from a clean checkout while its files stay in the project folder:
+
+```bash
+.venv/bin/python -m sync.launchd use-code "/path/to/clean/checkout"
+```
+
+Update that checkout with `git pull` to give the job newer code.

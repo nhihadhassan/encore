@@ -2,15 +2,16 @@ from __future__ import annotations
 
 import sqlite3
 import subprocess
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
-from sync import database_dump
+from sync import database_dump, media_backup
 from sync.backup import backup_is_due
 from sync.cloud import _rest_client
-from sync.config import BackupConfig
+from sync.config import BackupConfig, load_config, save_config
 from sync.database_dump import connection_environment
 from sync.launchd import LABEL, build_plist, configured_executable
 from sync.storage import build_dataset, prune_archives, verify_sqlite, write_sqlite_atomic
@@ -417,3 +418,67 @@ def test_dump_keeps_newest_and_leaves_nothing_behind_on_failure(tmp_path, monkey
     with pytest.raises(subprocess.CalledProcessError):
         database_dump.dump_database(url, tmp_path, now=start + timedelta(days=9), retain=2)
     assert len(list(tmp_path.iterdir())) == 2
+
+
+class FakeBucket:
+    def __init__(self, objects: dict[str, bytes]) -> None:
+        self.objects = objects
+
+    def get_paginator(self, _name: str):
+        return self
+
+    def paginate(self, **_arguments):
+        yield {"Contents": [{"Key": k, "Size": len(v)} for k, v in self.objects.items()]}
+
+    def download_file(self, _bucket: str, key: str, target: str) -> None:
+        Path(target).write_bytes(self.objects[key])
+
+
+def test_media_backup_copies_new_files_and_removes_old_deletions(tmp_path: Path) -> None:
+    photo, clip = f"photos/{'a' * 32}.jpg", f"clips/{'b' * 32}.mp4"
+    bucket = FakeBucket({photo: b"photo", clip: b"clip", "../outside.jpg": b"no"})
+    directory = tmp_path / "media"
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+    def run(day: int) -> dict[str, int]:
+        return media_backup.backup_media(
+            config(tmp_path), directory, now=start + timedelta(days=day), client=bucket
+        )
+
+    assert run(0) == {"files": 2, "downloaded": 2, "removed": 0}
+    assert not (tmp_path / "outside.jpg").exists()
+    assert run(1)["downloaded"] == 0
+    del bucket.objects[clip]
+    assert run(2)["removed"] == 0
+    assert run(31)["removed"] == 0
+    assert run(32)["removed"] == 1
+    assert (directory / photo).read_bytes() == b"photo"
+    bucket.objects.clear()
+    assert run(90)["removed"] == 0
+    assert (directory / photo).exists()
+
+
+def test_launchd_can_run_from_a_separate_checkout(tmp_path: Path) -> None:
+    separate = replace(config(tmp_path), code_root="/elsewhere")
+
+    plist = build_plist(separate)
+
+    assert plist["WorkingDirectory"] == "/elsewhere"
+    assert plist["StandardOutPath"].startswith(separate.project_root)
+
+
+def test_config_written_by_newer_code_still_loads(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("CONCERT_TRACKER_BACKUP_HOME", str(tmp_path))
+    save_config(config(tmp_path))
+    path = tmp_path / "config.json"
+    path.write_text(path.read_text().replace("{", '{"from_the_future": true,', 1))
+
+    assert load_config().project_root == config(tmp_path).project_root
+
+
+def test_only_the_neon_column_setting_is_dropped_from_restores() -> None:
+    dropped = b"ALTER TABLE ONLY public.a ALTER COLUMN id SET (pg_attver=53);\n"
+    kept = b"ALTER TABLE ONLY public.a ALTER COLUMN id SET DEFAULT 1;\n"
+
+    assert database_dump._NEON_ONLY.fullmatch(dropped)
+    assert not database_dump._NEON_ONLY.fullmatch(kept)
