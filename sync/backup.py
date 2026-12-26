@@ -13,6 +13,7 @@ from sync.cloud import fetch_library
 from sync.config import atomic_write_text, backup_home, load_config, state_path
 from sync.database_dump import dump_database
 from sync.destinations import mirror_to_google, mirror_to_supabase
+from sync.media_backup import backup_media
 from sync.storage import build_dataset, write_backup_artifacts
 
 LOGGER = logging.getLogger("concert_tracker_backup")
@@ -80,6 +81,7 @@ def run_backup(*, scheduled: bool, render_dir: Path | None = None) -> int:
             and state.get("source") == config.source_label
             and state.get("mirrors", {}) == mirrors
             and state.get("full_database_dump", False) == config.full_database_dump
+            and state.get("media_backup", False) == config.media_backup
             and not backup_is_due(state, now)
         ):
             LOGGER.info("Backup is current; scheduled catch-up skipped")
@@ -99,6 +101,7 @@ def run_backup(*, scheduled: bool, render_dir: Path | None = None) -> int:
             "source": config.source_label,
             "mirrors": mirrors,
             "full_database_dump": config.full_database_dump,
+            "media_backup": config.media_backup,
             "sqlite_path": str(artifacts.sqlite_path),
             "workbook_path": str(artifacts.workbook_path),
             "archive_path": str(artifacts.archive_path),
@@ -127,6 +130,19 @@ def run_backup(*, scheduled: bool, render_dir: Path | None = None) -> int:
             else:
                 state["database_dump_path"] = str(dump)
                 LOGGER.info("Database dump complete")
+        if config.media_backup:
+            try:
+                media = backup_media(config, config.data_dir / "backups" / "media", now=fetched_at)
+            except Exception as exc:
+                errors.append("media")
+                LOGGER.error("Media backup failed (%s)", type(exc).__name__)
+            else:
+                state["media"] = media
+                LOGGER.info(
+                    "Media backup complete: %s files, %s downloaded",
+                    media["files"],
+                    media["downloaded"],
+                )
         for name in mirrors:
             try:
                 if name == "supabase":

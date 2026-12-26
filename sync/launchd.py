@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import os
 import plistlib
 import subprocess
@@ -9,6 +10,8 @@ from dataclasses import replace
 from pathlib import Path
 
 from sync.config import BackupConfig, atomic_write_text, load_config, save_config
+from sync.keychain import write_secret
+from sync.media_backup import SECRET_SERVICE, list_media, r2_client
 
 LABEL = "com.nhihad.concert-tracker-backup"
 OWNER_EMAIL = os.getenv("PUBLIC_USER_EMAIL", "owner@example.com").lower()
@@ -34,7 +37,7 @@ def build_plist(config: BackupConfig) -> dict:
     return {
         "Label": LABEL,
         "ProgramArguments": [config.python_path, "-m", "sync.backup", "--scheduled"],
-        "WorkingDirectory": config.project_root,
+        "WorkingDirectory": config.code_root or config.project_root,
         "RunAtLoad": True,
         "StartCalendarInterval": {"Hour": 2, "Minute": 0},
         "ProcessType": "Background",
@@ -142,6 +145,17 @@ def main() -> None:
     subparsers.add_parser(
         "enable-database-dump", help="Also dump every account's data on each run."
     )
+    media_parser = subparsers.add_parser(
+        "enable-media-backup", help="Also copy photos and clips on each run."
+    )
+    media_parser.add_argument("--account-id", required=True, help="Cloudflare account ID")
+    media_parser.add_argument("--access-key-id", required=True, help="R2 read-only access key ID")
+    media_parser.add_argument("--bucket", default="encore-photos")
+    code_parser = subparsers.add_parser(
+        "use-code", help="Run the scheduled backup from another checkout."
+    )
+    code_parser.add_argument("code_root", type=Path)
+    code_parser.add_argument("--python-path", type=Path, default=Path(sys.executable))
     subparsers.add_parser("status")
     subparsers.add_parser("uninstall")
     args = parser.parse_args()
@@ -202,6 +216,31 @@ def main() -> None:
     elif args.command == "enable-database-dump":
         save_config(replace(load_config(), full_database_dump=True))
         print(f"Updated {LABEL}. The next backup will include a full database dump.")
+    elif args.command == "enable-media-backup":
+        config = replace(
+            load_config(),
+            media_backup=True,
+            r2_account_id=args.account_id,
+            r2_access_key_id=args.access_key_id,
+            r2_bucket=args.bucket,
+        )
+        config.validate()
+        secret = getpass.getpass("R2 secret access key (not shown): ").strip()
+        try:
+            found = list_media(r2_client(args.account_id, args.access_key_id, secret), args.bucket)
+        except Exception as exc:
+            raise SystemExit(f"Nothing changed. Could not read the bucket: {exc}") from None
+        write_secret(SECRET_SERVICE, secret)
+        save_config(config)
+        print(f"Updated {LABEL}. The next backup will copy {len(found)} photos and clips.")
+    elif args.command == "use-code":
+        config = replace(
+            load_config(),
+            code_root=str(args.code_root.expanduser().resolve()),
+            python_path=configured_executable(args.python_path),
+        )
+        install(config)
+        print(f"Updated {LABEL}. It now runs from {config.code_root}.")
     elif args.command == "uninstall":
         uninstall()
         print(f"Uninstalled {LABEL}")

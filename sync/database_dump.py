@@ -6,8 +6,10 @@ custom format. Photos and videos live in object storage and are not part of it.
 
 from __future__ import annotations
 
+import argparse
 import glob
 import os
+import re
 import shutil
 import subprocess
 from datetime import datetime
@@ -15,6 +17,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 RETENTION = 14
+# Neon adds this column setting to its dumps; other PostgreSQL servers reject
+# the table that carries it.
+_NEON_ONLY = re.compile(rb"ALTER TABLE .* ALTER COLUMN .* SET \(pg_attver=\d+\);\s*")
 _SEARCH = (
     "/Library/PostgreSQL/*/bin",
     "/opt/homebrew/opt/libpq/bin",
@@ -99,3 +104,29 @@ def dump_database(
     for stale in sorted(directory.glob("encore-*.dump"), reverse=True)[retain:]:
         stale.unlink()
     return target
+
+
+def export_sql(dump: Path, target: Path, *, pg_bin_dir: str = "") -> Path:
+    """Turn a dump into plain SQL that loads into any PostgreSQL server."""
+    pg_restore = find_pg_tool("pg_restore", pg_bin_dir)
+    command = [pg_restore, "--no-owner", "--file", "-", str(dump)]
+    target.touch(mode=0o600)
+    with target.open("wb") as handle, subprocess.Popen(command, stdout=subprocess.PIPE) as process:
+        for line in process.stdout:
+            if not _NEON_ONLY.fullmatch(line):
+                handle.write(line)
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command)
+    return target
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Turn a database dump into portable SQL.")
+    parser.add_argument("dump", type=Path)
+    parser.add_argument("target", type=Path)
+    args = parser.parse_args()
+    export_sql(args.dump, args.target)
+
+
+if __name__ == "__main__":
+    main()
