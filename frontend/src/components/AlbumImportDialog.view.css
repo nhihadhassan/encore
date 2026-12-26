@@ -21,13 +21,13 @@
 
 .album-import-error {
   margin-top: 12px;
-  color: #fb7185;
+  color: var(--paint-red-71);
   font-size: 0.86rem;
   line-height: 1.45;
 }
 
 .theme-light .album-import-error {
-  color: #be123c;
+  color: var(--paint-red-41);
 }
 
 .album-search-results {

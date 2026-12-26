@@ -19,7 +19,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  color: #f5e6dc;
+  color: var(--paint-orange-91-b);
 }
 .scrap-topline { justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .scrap-topline h1 { font: 800 clamp(32px, 7vw, 55px)/1 'Barlow Condensed', sans-serif; }
@@ -34,7 +34,7 @@
   border: 1px solid #785962;
   border-radius: 6px;
   background: #302228;
-  color: #f5e6dc;
+  color: var(--paint-orange-91-b);
   font: inherit;
   font-size: 0.875rem;
   text-decoration: none;
@@ -47,7 +47,7 @@
 .scrap-pager { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .scrap-pager button { min-width: 44px; padding: 4px; }
 .scrap-pager span { min-width: 3ch; text-align: center; }
-.scrapbook .scrap-status, .scrap-footer { padding: 8px 0; color: #f5e6dc; font-size: 0.875rem; }
+.scrapbook .scrap-status, .scrap-footer { padding: 8px 0; color: var(--paint-orange-91-b); font-size: 0.875rem; }
 .theme-light .scrapbook :is(.scrap-topline, .scrap-navigation, .scrap-status, .scrap-footer) { color: #412820; }
 
 .scrap-book { container-type: inline-size; }
@@ -195,7 +195,7 @@
 }
 
 @media print {
-  .app:has(.scrapbook) { display: block; min-height: 0; background: #fff !important; }
+  .app:has(.scrapbook) { display: block; min-height: 0; background: var(--paint-grey-100) !important; }
   .app:has(.scrapbook) > :not(#encore-main),
   #encore-main:has(> .scrapbook) > :not(.scrapbook) { display: none !important; }
   .scrapbook { width: 100%; margin: 0; }

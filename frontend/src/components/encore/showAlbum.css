@@ -35,7 +35,7 @@
   place-items: center;
   aspect-ratio: 1;
   color: #77707f;
-  background: #1b1b25;
+  background: var(--paint-grey-13);
 }
 
 .show-album-cover > img {
@@ -53,7 +53,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle, #ff7149 0 14%, #0c0b0f 14.5% 17%, transparent 17.5%),
+    radial-gradient(circle, var(--paint-red-64-b) 0 14%, #0c0b0f 14.5% 17%, transparent 17.5%),
     repeating-radial-gradient(circle, #26222d 0 3px, #423b4b 3px 4px);
 }
 
@@ -83,7 +83,7 @@
 
 .app .show-album-name strong { color: var(--cue-cream); font-size: 1.0625rem; font-weight: 700; }
 
-.app .show-album-because { margin: 10px 0 0; color: #ffad88; font-size: 0.9375rem; line-height: 1.4; }
+.app .show-album-because { margin: 10px 0 0; color: var(--paint-orange-77); font-size: 0.9375rem; line-height: 1.4; }
 .app .show-album-lead { margin: 0 44px 18px 0; color: var(--cue-cream); font: 700 1rem/1.3 var(--font-body); }
 
 .app .show-album-why {
@@ -135,7 +135,7 @@
   text-align: left;
   cursor: pointer;
 }
-.app .show-album-options > button:hover { color: #ffcca6; }
+.app .show-album-options > button:hover { color: var(--paint-orange-83); }
 .app .concert-detail-overlay:not(.stage-surface) .show-album-options > button:hover { color: var(--text); text-decoration: underline; }
 .app .show-album-options > button:disabled { opacity: 0.5; cursor: default; }
 .app .show-album-options .show-album-why { min-height: 44px; }
@@ -158,8 +158,8 @@
 
 .app .show-album-main {
   padding: 0 20px;
-  color: #171218;
-  background: #f3e9df;
+  color: var(--paint-grey-08);
+  background: var(--paint-orange-91);
   font-weight: 700;
 }
 
@@ -167,12 +167,12 @@
 .app .show-album-second:is(:hover, [aria-expanded='true']) { border-color: var(--cue-cream); }
 .app .show-album-actions > :is(a, button) { min-height: 48px; padding-inline: 12px; white-space: nowrap; }
 .app .show-album-options > button:last-child { border-bottom: 0; }
-.app .show-album-main:hover { background: #ffcca6; }
-.app .show-album-quiet:hover { color: #ffcca6; }
+.app .show-album-main:hover { background: var(--paint-orange-83); }
+.app .show-album-quiet:hover { color: var(--paint-orange-83); }
 .app :is(.show-album-main, .show-album-second, .show-album-quiet):disabled { opacity: 0.5; cursor: default; }
 
 .app :is(.show-album, .show-album-dialog, .show-album-up-next) :is(a, button, input):focus-visible {
-  outline: 2px solid #ffd1ad;
+  outline: 2px solid var(--paint-orange-84-b);
   outline-offset: 3px;
 }
 
@@ -186,18 +186,18 @@
   padding: 0 10px;
   border: 1px solid #ffffff45;
   border-radius: 3px;
-  color: #ffb28f;
+  color: var(--paint-orange-78);
   background: #101016;
   font: 900 32px/1 'Stage Condensed', 'Arial Narrow', sans-serif;
 }
 
-.app .show-album-error { margin: 8px 0 0; color: #ffb4a3; font-size: 0.875rem; }
+.app .show-album-error { margin: 8px 0 0; color: var(--paint-red-82); font-size: 0.875rem; }
 
 /* Show details: a quiet section among the others. */
 .show-album-detail { grid-column: 1 / -1; }
 .show-album-detail .show-album-cue { grid-template-columns: clamp(92px, 24vw, 132px) minmax(0, 1fr); column-gap: clamp(26px, 5vw, 40px); }
 .app .show-album-detail .show-album-title { display: flex; justify-content: space-between; gap: 12px; font-size: 29px; }
-.app .show-album-title > .show-album-yours { color: #ffb28f; }
+.app .show-album-title > .show-album-yours { color: var(--paint-orange-78); }
 .show-album-yours small { font-size: 0.55em; }
 .app .show-album-detail .show-album-name { margin-top: 8px; }
 
@@ -250,7 +250,7 @@
   overflow: auto;
   border: 1px solid #ffffff30;
   border-radius: 4px;
-  background: #0e0d10;
+  background: var(--paint-grey-06);
 }
 
 .app dialog.show-album-dialog:focus { outline: none; }
@@ -287,7 +287,7 @@
   cursor: pointer;
 }
 
-.app .show-album-picker li button:hover strong { color: #ffcca6; }
+.app .show-album-picker li button:hover strong { color: var(--paint-orange-83); }
 .show-album-picker li span > :is(strong, small) { display: block; overflow-wrap: anywhere; }
 .show-album-picker li small { margin-top: 2px; color: var(--cue-muted); font-size: 0.8125rem; }
 
@@ -322,11 +322,11 @@
 .show-album-up-next li :is(strong, small, .show-album-cover + strong + span) { display: block; }
 .show-album-up-next li strong { margin-top: 12px; font-size: 0.9375rem; line-height: 1.3; overflow-wrap: anywhere; }
 .show-album-up-next li .show-album-cover + strong + span { margin-top: 2px; color: var(--cue-muted); font-size: 0.8125rem; }
-.show-album-up-next li small { margin-top: 6px; color: #ffad88; font-size: 0.8125rem; }
+.show-album-up-next li small { margin-top: 6px; color: var(--paint-orange-77); font-size: 0.8125rem; }
 .show-album-up-next li small svg { margin-right: 4px; vertical-align: -1px; }
 .show-album-up-next li img { transition: filter 0.25s; }
 .show-album-up-next li button:hover img { filter: brightness(1.15); }
-.app .show-album-looking { margin: 0 0 32px; color: #bbb0be; }
+.app .show-album-looking { margin: 0 0 32px; color: var(--paint-grey-72); }
 
 .show-album-up-next header { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .app .show-album-up-next header h3 { margin: 0; }
@@ -338,7 +338,7 @@
 .show-album-others :is(strong, small) { display: block; overflow-wrap: anywhere; }
 .show-album-others strong { font-size: 0.875rem; line-height: 1.25; }
 .show-album-others small { margin-top: 2px; color: var(--cue-muted); font-size: 0.75rem; line-height: 1.35; }
-.app .show-album-others button:hover strong { color: #ffcca6; }
+.app .show-album-others button:hover strong { color: var(--paint-orange-83); }
 
 /* Which acts they saw at a festival. */
 .show-album-acts { margin-top: 14px; }
