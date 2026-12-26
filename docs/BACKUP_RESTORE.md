@@ -7,9 +7,9 @@ read-only snapshot and uses it for the Mac files, plus a private Supabase copy a
 when each is configured. Backup destinations never write into production or into each other. See
 [Data providers](DATA_PROVIDERS.md) for details on the existing Supabase fallback tables.
 
-**Scope:** one library's concerts and albums. Other accounts, photos, videos, messages and
-groups are not included. Recovering those depends on the database provider's restore window and
-on the media bucket, so check both before relying on them.
+**Scope:** the SQLite and Excel files hold one library's concerts and albums. Turning on the
+[full database dump](#full-database-dump) adds every account's data, including messages and
+groups. Photo and video files live in the media bucket and are never included.
 
 The LaunchAgent label is `com.nhihad.concert-tracker-backup`. It runs at 2:00 AM in the Mac's
 local timezone, currently `America/Toronto`, and runs a catch-up check at login. Catch-up skips
@@ -129,6 +129,27 @@ Counts and checksums are available in `sync_metadata` and the workbook's Sync Me
 There is intentionally no automatic restore-to-cloud command. Review the selected recovery copy,
 take a fresh cloud backup, and use the approved idempotent migration/import path. This prevents a
 stale local copy from overwriting newer shared data.
+
+## Full Database Dump
+
+Off by default. It needs a Neon source and the PostgreSQL client tools (`pg_dump` at least as new
+as the server).
+
+```bash
+.venv/bin/python -m sync.launchd enable-database-dump
+.venv/bin/python -m sync.backup --now
+```
+
+Each run writes `data/backups/database/encore-YYYYMMDD-HHMMSS.dump` and keeps the newest 14.
+The files contain other people's data, are readable only by you and must stay out of Git
+(`data/` is ignored). A failed dump is logged and retried at the next catch-up.
+
+Check a dump by restoring it into an empty local database, never into production:
+
+```bash
+createdb encore_restore_check
+pg_restore --no-owner --no-privileges --dbname encore_restore_check data/backups/database/NEWEST.dump
+```
 
 ## Uninstall
 
