@@ -54,6 +54,8 @@ class BackupConfig:
     google_spreadsheet_id: str = ""
     google_credentials_file: str = ""
     library_id: str = ""
+    full_database_dump: bool = False
+    pg_bin_dir: str = ""
     version: int = CONFIG_VERSION
 
     @property
@@ -101,6 +103,8 @@ class BackupConfig:
             credentials = Path(self.google_credentials_file)
             if not credentials.is_absolute() or not credentials.is_file():
                 raise ValueError("Google Sheets credentials must point to an existing file")
+        if self.full_database_dump and self.data_provider != "neon":
+            raise ValueError("The full database dump requires the Neon data provider")
         if self.library_id:
             if self.data_provider != "neon":
                 raise ValueError("Library-scoped backup requires the Neon data provider")
