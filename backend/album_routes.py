@@ -32,6 +32,7 @@ from backend.supabase_rest import (
     get_read_client,
     get_rest_client,
 )
+from backend.write_limit import limit_writes
 
 router = APIRouter(prefix="/v1/albums", tags=["albums"])
 SPOTIFY_API_BASE = "https://api.spotify.com/v1"
@@ -388,7 +389,9 @@ def import_album(
         raise _translate_rest(exc) from exc
 
 
-@router.put("/{album_id}/review", response_model=AlbumMutationResponse)
+@router.put(
+    "/{album_id}/review", response_model=AlbumMutationResponse, dependencies=[Depends(limit_writes)]
+)
 def save_album_review(
     album_id: UUID,
     payload: AlbumReviewWrite,
