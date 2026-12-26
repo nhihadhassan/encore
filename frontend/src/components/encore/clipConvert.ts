@@ -1,10 +1,10 @@
-import { ALL_FORMATS, BlobSource, BufferTarget, CanvasSink, Conversion, ConversionCanceledError, Input, Mp4OutputFormat, Output, Quality } from 'mediabunny'
+import { BlobSource, BufferTarget, CanvasSink, Conversion, ConversionCanceledError, Input, MATROSKA, MP4, Mp4OutputFormat, Output, QTFF, Quality, WEBM } from 'mediabunny'
 import { CLIP_QUALITIES, type ClipQuality } from './mediaUpload'
 
 // Loaded only when someone picks a video, because the converter is large.
 const unreadable = 'This browser cannot open this video. Try again on your phone, or update its software.'
 
-const open = (file: File) => new Input({ source: new BlobSource(file), formats: ALL_FORMATS })
+const open = (file: File) => new Input({ source: new BlobSource(file), formats: [MP4, QTFF, WEBM, MATROSKA] })
 
 export type ClipDetails = { duration: number; strip: string; width: number; height: number; fps: number }
 type Options = { start: number; quality: ClipQuality; seconds: number; signal: AbortSignal; onProgress: (portion: number) => void }
