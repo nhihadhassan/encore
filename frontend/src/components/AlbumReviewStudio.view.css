@@ -192,11 +192,11 @@
 }
 
 .album-studio-actions p {
-  color: #fb7185;
+  color: var(--paint-red-71);
 }
 
 .theme-light .album-studio-actions p {
-  color: #be123c;
+  color: var(--paint-red-41);
 }
 
 @media (max-width: 1180px) {

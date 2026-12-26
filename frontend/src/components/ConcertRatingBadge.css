@@ -105,10 +105,10 @@
 /* A score lit in its tier, with no badge or label beside it. The repeated class outranks each page's own number color. */
 .app .tier-score.tier-score[data-tier] {
   color: var(--badge-light);
-  text-shadow: 0 2px 12px #090a0d;
+  text-shadow: 0 2px 12px var(--paint-grey-04-b);
 }
 .app .tier-score.tier-score[data-tier='great'] {
-  text-shadow: 0 2px 12px #090a0d, 0 0 26px color-mix(in srgb, var(--badge-light) 42%, transparent);
+  text-shadow: 0 2px 12px var(--paint-grey-04-b), 0 0 26px color-mix(in srgb, var(--badge-light) 42%, transparent);
 }
 .app .tier-score.tier-score[data-tier='encore'] {
   isolation: isolate;
@@ -190,7 +190,7 @@
 .concert-rating-preview > span:first-child,
 .concert-rating-preview small {
   font-size: 13px;
-  color: var(--text-muted, #c9b9bb);
+  color: var(--text-muted, var(--paint-red-76));
 }
 .concert-rating-preview-value {
   display: inline-flex;

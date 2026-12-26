@@ -175,7 +175,7 @@
   height: 28px;
   place-items: center;
   border-radius: 50%;
-  color: #ffffff;
+  color: var(--paint-grey-100);
   background: var(--primary);
   font-size: 0.75rem;
 }
@@ -270,7 +270,7 @@
   place-items: center;
   border: 1px solid var(--border-strong);
   border-radius: 50%;
-  color: #ffffff;
+  color: var(--paint-grey-100);
   background: var(--primary);
   font-size: 0.82rem;
   font-weight: 760;
@@ -478,6 +478,6 @@
 
 .date-picker-day-selected {
   border-color: var(--primary);
-  color: #fff;
+  color: var(--paint-grey-100);
   background: var(--primary);
 }

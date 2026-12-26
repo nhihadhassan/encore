@@ -18,7 +18,7 @@
 }
 
 .lyric-card-kicker {
-  color: #62fae3;
+  color: var(--paint-teal-68);
   font-family: var(--font-data);
   font-size: 0.76rem;
   letter-spacing: 0.08em;

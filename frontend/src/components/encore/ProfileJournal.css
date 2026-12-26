@@ -87,7 +87,7 @@
   margin: 0;
   padding: .75rem .4rem;
   border: 1px solid #98727e87;
-  border-inline-start: 3px solid #ff7149;
+  border-inline-start: 3px solid var(--paint-red-64-b);
   border-radius: 5px;
   background: #1a1119e6;
   text-align: center;
@@ -304,7 +304,7 @@
 }
 
 .profile-review-score {
-  color: #ffb394;
+  color: var(--paint-orange-79-b);
   font: 900 clamp(1.25rem, 2.75vw, 2.15rem)/1 'Stage Condensed', sans-serif;
   white-space: nowrap;
 }

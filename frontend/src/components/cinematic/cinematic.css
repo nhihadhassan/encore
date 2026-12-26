@@ -302,9 +302,9 @@
   border-radius: 50%;
   background: repeating-radial-gradient(
     circle,
-    #171716 0 2px,
+    var(--paint-grey-09) 0 2px,
     #292827 2px 3px,
-    #171716 3px 5px
+    var(--paint-grey-09) 3px 5px
   );
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -314,7 +314,7 @@
   inset: 37%;
   border: 24px solid #bba385;
   border-radius: 50%;
-  background: #171716;
+  background: var(--paint-grey-09);
 }
 .record-room-controls {
   display: grid;
