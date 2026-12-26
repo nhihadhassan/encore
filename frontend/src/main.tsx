@@ -31,6 +31,10 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
+// The fonts stylesheet starts as print-only so it never holds up the first paint. An inline
+// onload handler would be blocked by the content security policy.
+document.querySelector('link[data-web-fonts]')?.setAttribute('media', 'all')
+
 // After a new release, an open tab may ask for files that are gone. One reload fetches the new ones.
 window.addEventListener('vite:preloadError', (event) => {
   if (!navigator.onLine || Date.now() - Number(sessionStorage.getItem('encore-reloaded')) < 60_000) return
