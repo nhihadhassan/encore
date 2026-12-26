@@ -1,3 +1,4 @@
+import './ArtworkDialog.view.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Image, LoaderCircle, Search, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'

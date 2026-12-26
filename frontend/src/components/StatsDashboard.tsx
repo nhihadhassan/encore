@@ -1,3 +1,4 @@
+import './StatsDashboard.view.css'
 import { useConcertRating } from '../hooks/useConcertRating'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { BarChart3, Check, MapPin, Music2, Quote, Share2, Sparkles, Ticket, Users, WalletCards } from 'lucide-react'
