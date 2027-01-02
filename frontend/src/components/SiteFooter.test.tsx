@@ -4,18 +4,12 @@ import { SiteFooter } from './SiteFooter'
 
 const member = {
   hasDiscover: true, classic: false, darkMode: true,
-  onNavigate: vi.fn(), onThemeToggle: vi.fn(),
+  onNavigate: vi.fn(), onSearch: vi.fn(), onThemeToggle: vi.fn(),
 }
 
 describe('SiteFooter', () => {
-  it('leaves the other projects off the signed-in app', () => {
-    render(<SiteFooter member={member} />)
-    expect(screen.queryByRole('list', { name: 'Projects' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('search')).not.toBeInTheDocument()
-  })
-
-  it('credits the maker and lists every project when signed out', () => {
-    render(<SiteFooter />)
+  it.each([['signed out', undefined], ['signed in', member]])('credits the maker and lists every project when %s', (_, value) => {
+    render(<SiteFooter member={value} />)
     const footer = screen.getByRole('contentinfo')
     expect(within(footer).getByRole('link', { name: 'Made by Nhihad Hassan, Toronto photographer' }))
       .toHaveAttribute('href', 'https://www.nhihadhassan.ca')
