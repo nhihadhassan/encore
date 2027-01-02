@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react'
+import { Moon, Search, Sun } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import './SiteFooter.css'
 
@@ -31,6 +31,7 @@ interface MemberFooter {
   classic: boolean
   darkMode: boolean
   onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void
+  onSearch: (query: string) => void
   onThemeToggle: () => void
 }
 
@@ -68,19 +69,30 @@ export function SiteFooter(props: SiteFooterProps) {
                 <h2 id="encore-footer-library">Your library</h2>
                 {linkList(libraryLinks)}
               </nav>
+              <form action="/" role="search" aria-labelledby="encore-footer-search-heading" onSubmit={(event) => {
+                event.preventDefault()
+                const query = String(new FormData(event.currentTarget).get('q') ?? '').trim()
+                if (query) member.onSearch(query)
+              }}>
+                <h2 id="encore-footer-search-heading"><label htmlFor="encore-footer-search">Search concerts</label></h2>
+                <div className="encore-footer-search">
+                  <input id="encore-footer-search" name="q" type="search" placeholder="Artist or venue" required maxLength={120} />
+                  <button type="submit" aria-label="Search"><Search size={18} aria-hidden="true" /></button>
+                </div>
+              </form>
             </>
           ) : null}
         </div>
         <div className="encore-footer-made">
           <a className="encore-footer-maker" href="https://www.nhihadhassan.ca">Made by Nhihad Hassan, Toronto photographer</a>
-          {member ? null : <div className="encore-footer-projects">
+          <div className="encore-footer-projects">
             <p id="encore-footer-projects">Projects</p>
             <ul aria-labelledby="encore-footer-projects">
               {projects.map(({ href, label }) => (
                 <li key={label}>{href ? <a href={href}>{label}</a> : <span aria-current="true">{label}</span>}</li>
               ))}
             </ul>
-          </div>}
+          </div>
         </div>
         <div className="encore-footer-utility">
           <small>© {new Date().getFullYear()} Encore</small>

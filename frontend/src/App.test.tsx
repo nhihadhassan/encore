@@ -228,7 +228,9 @@ describe('Concert Tracker cloud shell', () => {
     cloudState.library = null
     localStorage.removeItem(`encore-concert-rating:${member.user_id}`)
     localStorage.removeItem(`encore-hidden-concerts:${member.user_id}`)
-    cloudState.executeMutation.mockClear()
+    cloudState.executeMutation.mockReset()
+    cloudState.executeMutation.mockResolvedValue(undefined)
+    localStorage.removeItem('encore-pending-deletes:library')
     cloudState.calculateConcertRating.mockReset()
     cloudState.replaceRejectedReview.mockClear()
     window.history.replaceState({}, '', '/?view=classic')
@@ -837,6 +839,18 @@ describe('Concert Tracker cloud shell', () => {
     expect(window.location.search).toBe('')
   })
 
+  it('searches the Stage archive from the shared footer', async () => {
+    window.history.replaceState({}, '', '/?view=classic')
+    render(<Dashboard member={member} />)
+    const footer = screen.getByRole('contentinfo')
+    const search = within(footer).getByRole('search', { name: 'Search concerts' })
+    fireEvent.change(within(search).getByRole('searchbox'), { target: { value: 'Kali Uchis' } })
+    fireEvent.submit(search)
+    expect(window.location.search).toBe('?q=Kali+Uchis')
+    expect(await screen.findByRole('button', { name: /^Open Kali Uchis concert/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Open J\. Cole concert/ })).not.toBeInTheDocument()
+  })
+
   it('keeps a deleted concert until the Undo time has passed', async () => {
     window.history.replaceState({}, '', '/?view=classic')
     render(<Dashboard member={member} />)
@@ -846,6 +860,20 @@ describe('Concert Tracker cloud shell', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }))
     expect(screen.getByRole('button', { name: /Delete Kali Uchis/ })).toBeInTheDocument()
     expect(cloudState.executeMutation).not.toHaveBeenCalled()
+    expect(localStorage.getItem('encore-pending-deletes:library')).toBeNull()
+  })
+
+  it('finishes a delete that a reload cut off', async () => {
+    window.history.replaceState({}, '', '/?view=classic')
+    const first = render(<Dashboard member={member} />)
+    fireEvent.click(screen.getByRole('button', { name: /Delete Kali Uchis/ }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete concert' }))
+    first.unmount()
+    const [pending] = JSON.parse(localStorage.getItem('encore-pending-deletes:library')!)
+    localStorage.setItem('encore-pending-deletes:library', JSON.stringify([{ ...pending, due: 0 }]))
+    render(<Dashboard member={member} />)
+    expect(screen.queryByRole('button', { name: /Delete Kali Uchis/ })).not.toBeInTheDocument()
+    await waitFor(() => expect(cloudState.executeMutation).toHaveBeenCalledWith(pending.mutation, expect.any(Function)))
   })
 
   it('asks before closing a concert form with typing in it', async () => {

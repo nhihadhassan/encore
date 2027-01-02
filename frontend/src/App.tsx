@@ -14,6 +14,7 @@ import { AfterAlbum, AlbumPrompt } from './components/encore/ShowAlbum'
 import { AlbumSuggestionContext, journalAlbumId, showAlbumsKey, type AlbumSuggestions, type SuggestedAlbum } from './components/encore/showAlbums'
 import { useHeaderBadges } from './components/social/useHeaderBadges'
 import { SiteFooter } from './components/SiteFooter'
+import { forgetPendingDelete, readPendingDeletes, savePendingDelete, type PendingDelete } from './lib/pendingDeletes'
 import { useEncoreSignOut } from './session/AccountActions'
 import { ConcertCard } from './components/ConcertCard'
 import { ConfirmDialog } from './components/ConfirmDialog'
@@ -454,7 +455,7 @@ function ConcertDashboard({ member }: DashboardProps) {
 
   const [confirmingDelete, setConfirmingDelete] = useState<{ concert: Concert; done?: () => void } | null>(null)
   // A deleted show leaves the screen at once but is only removed after the Undo time has passed.
-  const [deletingIds, setDeletingIds] = useState<string[]>([])
+  const [deletingIds, setDeletingIds] = useState<string[]>(() => readPendingDeletes(scope).map((row) => row.concertId))
   const deleteTimers = useRef(new Map<string, number>())
   const library = useMemo(() => cloud.library && deletingIds.length
     ? { ...cloud.library, concerts: cloud.library.concerts.filter((concert) => !deletingIds.includes(concert.id)) }
@@ -804,25 +805,59 @@ function ConcertDashboard({ member }: DashboardProps) {
     }
   }
 
+  const restoreDeleted = (concertId: string) => setDeletingIds((current) => current.filter((id) => id !== concertId))
+
+  const scheduleDelete = ({ concertId, mutation, due }: PendingDelete) => {
+    deleteTimers.current.set(concertId, window.setTimeout(() => {
+      deleteTimers.current.delete(concertId)
+      // Gone from the list means it was undone, or already sent, in another tab.
+      if (!readPendingDeletes(scope).some((row) => row.concertId === concertId)) {
+        restoreDeleted(concertId)
+        return
+      }
+      void cloud.executeMutation(mutation, (current) => ({ ...current, concerts: current.concerts.filter((row) => row.id !== concertId) }))
+        .then(() => forgetPendingDelete(concertId, scope))
+        .finally(() => restoreDeleted(concertId))
+    }, Math.max(0, due - Date.now())))
+  }
+
+  // A delete cut off by a reload or a closed tab carries on once the library is back.
+  const libraryReady = Boolean(cloud.library)
+  const resumeDeletes = useRef(() => {})
+  resumeDeletes.current = () => {
+    for (const pending of readPendingDeletes(scope)) {
+      if (!deleteTimers.current.has(pending.concertId)) scheduleDelete(pending)
+    }
+  }
+  useEffect(() => {
+    if (!libraryReady) return
+    const timers = deleteTimers.current
+    resumeDeletes.current()
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer))
+      timers.clear()
+    }
+  }, [libraryReady])
+
   const deleteConcert = (concert: Concert, done?: () => void) => setConfirmingDelete({ concert, done })
 
   const removeConcert = ({ concert, done }: { concert: Concert; done?: () => void }) => {
     setConfirmingDelete(null)
+    const pending = {
+      concertId: concert.id,
+      mutation: makeMutation('DELETE', `/v1/concerts/${concert.id}`, { expected_row_version: concert.row_version }, `Delete ${concert.artist}`),
+      due: Date.now() + 8000,
+    }
+    savePendingDelete(pending, scope)
     setDeletingIds((current) => [...current, concert.id])
-    const restore = () => setDeletingIds((current) => current.filter((id) => id !== concert.id))
-    deleteTimers.current.set(concert.id, window.setTimeout(() => {
-      deleteTimers.current.delete(concert.id)
-      void cloud.executeMutation(
-        makeMutation('DELETE', `/v1/concerts/${concert.id}`, { expected_row_version: concert.row_version }, `Delete ${concert.artist}`),
-        (current) => ({ ...current, concerts: current.concerts.filter((row) => row.id !== concert.id) }),
-      ).finally(restore)
-    }, 8000))
+    scheduleDelete(pending)
     flashNotice(`${concert.artist} deleted`, false, {
       label: 'Undo',
       run: () => {
         window.clearTimeout(deleteTimers.current.get(concert.id))
         deleteTimers.current.delete(concert.id)
-        restore()
+        forgetPendingDelete(concert.id, scope)
+        restoreDeleted(concert.id)
         setNotice(null)
       },
     })
@@ -1080,6 +1115,7 @@ function ConcertDashboard({ member }: DashboardProps) {
         classic: route.kind === 'concerts',
         darkMode,
         onNavigate: (event) => navigateFromLink(event, readDashboardRoute(new URL(event.currentTarget.href))),
+        onSearch: (query) => navigate({ kind: 'stage', query }),
         onThemeToggle: toggleTheme,
       }} />
       {confirmingDelete ? <ConfirmDialog title={`Delete ${confirmingDelete.concert.artist}?`}
