@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useId, useRef, useState, type MouseEvent, useSyncExternalStore } from 'react'
 import { AddButton } from './AddButton'
 import { AppMenu } from './AppMenu'
 import { AudioLines, BarChart3, Bookmark, CalendarDays, ChevronDown, Cloud, Disc3, House, Images, ListMusic, MessagesSquare, Radio, RefreshCw, Settings, Sparkles, TriangleAlert, UserRound, UsersRound, WifiOff } from 'lucide-react'
@@ -156,7 +156,20 @@ function PrimaryNavigation({ activeView, onViewNavigate, hasFriends, hasPreview,
   )
 }
 
+const wideScreen = () => window.matchMedia?.('(min-width: 761px)')
+
+function useWideScreen() {
+  return useSyncExternalStore((changed) => {
+    const query = wideScreen()
+    query?.addEventListener('change', changed)
+    return () => query?.removeEventListener('change', changed)
+  }, () => Boolean(wideScreen()?.matches))
+}
+
 export function AppHeader(props: AppHeaderProps) {
+  // Wide screens have room in the header, so nothing floats over the posters.
+  const docked = useWideScreen()
+  const add = !props.loading && props.onAdd && props.onAddAlbum ? <AddButton onAddConcert={props.onAdd} onAddAlbum={props.onAddAlbum} /> : null
   const sync = syncDisplay(props.syncState ?? 'loading', props.pendingCount ?? 0)
   const SyncIcon = sync.icon
   return <>
@@ -173,11 +186,12 @@ export function AppHeader(props: AppHeaderProps) {
           <span className="brand-title">ENCORE<span className="brand-period">.</span></span>
         </a>
         <div className="header-actions">
+          {docked ? add : null}
           {props.loading ? <span className="encore-menu-trigger" aria-hidden="true" /> : <AppMenu darkMode={props.darkMode} hasPreview={props.hasPreview} memberName={props.memberName} onExportCalendar={props.onExportCalendar} onExportCsv={props.onExportCsv} onExportJson={props.onExportJson} onRestoreBackup={props.onRestoreBackup} onSignOut={props.onSignOut} onThemeToggle={props.onThemeToggle} onViewNavigate={props.onViewNavigate} previewScope={props.previewScope} />}
         </div>
       </div>
       {props.hideNavigation ? null : <PrimaryNavigation activeView={props.activeView} hasFriends={props.hasFriends} hasPreview={props.hasPreview} badges={props.badges} onViewNavigate={props.onViewNavigate} />}
     </header>
-    {!props.loading && props.onAdd && props.onAddAlbum ? <AddButton onAddConcert={props.onAdd} onAddAlbum={props.onAddAlbum} /> : null}
+    {docked ? null : add}
   </>
 }

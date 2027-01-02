@@ -56,7 +56,7 @@ fill empty space. Artist names and actual show information provide the content.
 | Poster hover | Spring tilt, artwork zoom/saturation, blurred colour spill, and one quick light sweep. Keyboard focus also reveals the treatment. Information must not depend on hover; touch remains fully usable. |
 | Show entrance | Expand the selected artwork through a shared view transition where supported, then reveal detail layers with a brief warm flare. Reuse the existing details and actions. Unsupported browsers get a working dialog with the normal entrance fallback. |
 | Concert strip | Repeat real artists and dates in a continuous desktop ribbon that pauses on hover. Use a static, horizontally scrollable strip on phones, with motion paused, and during keyboard navigation. Keep the focused concert visible. Any visible entry, including a repeated desktop entry, opens its concert. |
-| Replay | Show the current member's attended shows for the selected year, chronologically. Opening is silent and does not start playback. Provide Play/Pause, previous/next, sound, and close. Keep zero ratings visible. Disable launch when there are no eligible shows. |
+| Replay | Show the current member's attended shows for the selected year, chronologically, with year jumps and a closing card after the last show. Opening is silent and does not start playback. Provide Play/Pause, previous/next, sound, and close. Keep zero ratings visible. Disable launch when there are no eligible shows. |
 | Confirm attendance | Show the current member’s past planned concerts still marked Want to Go, newest first across all years. Open the existing editor with Attended selected so the member can check who went and confirm by saving. Once the saved attendance is reflected in the library, unrated shows appear in Needs review. |
 | Needs review | Above the Stage archive filters, show the current member’s attended shows with no saved personal rating, newest first across all years. Open the existing personal score fields directly and save through the review outbox. Pending entries remain in the queue until the library confirms the rating. |
 | Rating guide | When enabled in Settings, light the number itself on the archive, show details, Stats, and Home activity, with no badge or label beside it (`.tier-score`). The ramp is ordered: dim grey, brighter grey, warm white, full white, then gold for Encore alone. Scores strike like lamps the first time they are seen (`lib/lightUp.ts`), and only Encore keeps a slow shine and a follow spot. Both stop with the motion toggle and reduced motion. Stage-light badges remain in Settings, the editor preview, and the Classic ranking. The five tiers start at 0, 50, 70, 85, and 95 out of 100 across all display scales. The review editor previews manual ratings immediately and uses the existing Python calculation endpoint for weighted scores. |
@@ -140,8 +140,9 @@ keep their established behavior when changing the shared motion provider.
 
 Home, Activity, Discover, Diary, Profile, Groups, and Photo recaps share the full-bleed Stage
 artwork treatment and a responsive content gutter. Ambient lighting pauses outside the viewport
-or when shared motion is disabled. Home opens with the
-same `StageHero` scene as Concerts, with a countdown above the artist, then Discover and profile links.
+or when shared motion is disabled. Home opens with a
+short `StageHero` countdown (artist and Open concert, no ticket), so Home's own content starts on the
+first screen, then Discover and profile links.
 Its recent activity uses archive posters, and nearby shows carry star and dismiss icons on the artwork. Use compact venue names and calendar
 dates on Home cards. Activity loads older entries as the reader scrolls, and shows saved concert
 reviews privately to their author alongside eligible shared posts. Keep the manual pagination

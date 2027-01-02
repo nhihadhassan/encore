@@ -161,7 +161,7 @@
   .app .encore-header .encore-navigation { gap: 0; }
   /* Icon over label, so all six tabs fit a phone without clipping either edge. */
   .app .encore-header .encore-navigation > a,
-  .app .encore-header .encore-profile-trigger { text-align: center; flex: 1 1 0; min-width: 0; min-height: 52px; flex-direction: column; padding: 6px 1px; font-size: 11px; gap: 4px; }
+  .app .encore-header .encore-profile-trigger { text-align: center; flex: 1 1 0; min-width: 0; min-height: 52px; flex-direction: column; padding: 6px 1px; font-size: 0.8125rem; gap: 4px; }
   .app .encore-header .encore-navigation svg { width: 16px; }
 }
 .app .encore-header .encore-preview-nav {
@@ -246,7 +246,7 @@ button.encore-menu-trigger:hover { background: #ffffff12; }
 .encore-menu header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .encore-menu header strong { font: 900 34px / 1 'Stage Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; overflow-wrap: anywhere; }
 .encore-menu section { display: grid; gap: 2px; }
-.encore-menu h2 { margin: 0 0 4px; color: #a99ca6; font: 600 11px / 1.4 var(--font-data); letter-spacing: .14em; text-transform: uppercase; }
+.encore-menu h2 { margin: 0 0 4px; color: #a99ca6; font: 600 13px / 1.4 var(--font-data); letter-spacing: .14em; text-transform: uppercase; }
 .encore-menu :is(section a, section button, header button) {
   display: flex;
   align-items: center;
@@ -374,3 +374,12 @@ button.encore-menu-trigger:hover { background: #ffffff12; }
 .encore-profile-trigger { position: relative; }
 .encore-nav-dot { position: absolute; top: 6px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--paint-red-64); box-shadow: 0 0 10px var(--paint-red-64); }
 .encore-nav-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; border-radius: 99px; color: var(--paint-orange-07); background: var(--paint-red-64); font-size: 12px; font-style: normal; font-weight: 800; }
+
+@media (min-width: 761px) {
+  .app .header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+  .header-actions .encore-add { position: relative; left: auto; bottom: auto; translate: none; }
+  .header-actions .encore-add-trigger { width: 44px; height: 44px; box-shadow: 0 0 22px #ff714955; }
+  .header-actions .encore-add-trigger svg { width: 22px; height: 22px; }
+  .header-actions .encore-add-choices { position: absolute; top: calc(100% + 10px); right: 0; }
+  .app:has(.header-actions .encore-add) .encore-site-footer { padding-bottom: 0; }
+}

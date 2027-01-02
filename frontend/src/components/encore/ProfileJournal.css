@@ -87,7 +87,6 @@
   margin: 0;
   padding: .75rem .4rem;
   border: 1px solid #98727e87;
-  border-inline-start: 3px solid var(--paint-red-64-b);
   border-radius: 5px;
   background: #1a1119e6;
   text-align: center;
@@ -318,7 +317,6 @@
   place-items: center;
   padding: .22rem;
   border: 1px solid #875565;
-  border-inline-start: 2px solid #ff946c;
   border-radius: 4px;
   background: #2a1822;
   color: #ffd1b9;

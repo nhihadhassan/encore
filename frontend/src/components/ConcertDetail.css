@@ -476,3 +476,11 @@
     display: none;
   }
 }
+
+.detail-tracklist-more > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; }
+.detail-tracklist-more[open] > summary { margin-bottom: .5rem; }
+.app .detail-tracklist-songs a.detail-tracklist-spotify, .detail-tracklist-songs a.detail-tracklist-spotify { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
+
+.detail-shared > summary { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; list-style: none; cursor: pointer; }
+.detail-shared > summary::-webkit-details-marker { display: none; }
+.detail-shared[open] > summary { margin-bottom: .75rem; }

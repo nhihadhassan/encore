@@ -51,5 +51,7 @@ it('keeps manual Replay navigation available when motion is paused', async () =>
   await waitFor(() =>
     expect(screen.getByRole('heading', { name: 'Second' })).toBeInTheDocument(),
   )
+  fireEvent.click(screen.getByRole('button', { name: 'Next show' }))
+  expect(screen.getByRole('heading', { name: '2 shows.' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Next show' })).toBeDisabled()
 })

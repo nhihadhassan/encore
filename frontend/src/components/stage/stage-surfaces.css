@@ -186,7 +186,7 @@
   .app .stage-surface .album-studio-header > div { gap:12px; }
   .app .stage-surface .album-studio-header img { width:55px; height:55px; }
   .app .stage-surface .album-studio-header h1 { font-size:36px; white-space:normal; }
-  .app .stage-surface .album-studio-header .button { padding:0 10px; font-size:11px; }
+  .app .stage-surface .album-studio-header .button { padding:0 10px; font-size:0.8125rem; }
   .app .stage-surface .album-studio-layout { display:flex; flex-direction:column; padding:0 20px; gap:0; }
   .app .stage-surface .album-studio-actions { padding:20px; }
   .app .stage-surface.concert-detail-overlay-stage .detail-facts { grid-template-columns:1fr; }

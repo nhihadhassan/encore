@@ -78,7 +78,7 @@
   gap: 8px;
   color: var(--text-subtle);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .heatmap-legend i {
@@ -163,3 +163,12 @@
 @media (max-width: 620px) {
   .year-comparison-grid { grid-template-columns: 1fr; }
 }
+
+.lyric-annotation[data-open='false'] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.app .lyric-more { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.app .lyric-card .lyric-song a { display: inline-flex; align-items: center; min-height: 44px; }
+.app .stats-lyrics { margin-top: 2rem; }
+
+.archive-health-more > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+/* One ramp: the legend runs through the same colours as the cells. */
+.app .companion-stats .heatmap-legend i { background: linear-gradient(90deg, #211c25, var(--paint-orange-78-b)); }

@@ -13,7 +13,7 @@ import type { Concert } from '../../types'
 import { resizeArtwork } from '../../lib/artwork'
 import { useConcertRating } from '../../hooks/useConcertRating'
 import { useCinematicMotion } from '../../hooks/useCinematicMotion'
-import { stageDate } from './stageDate'
+import { artistName, stageDate } from './stageDate'
 
 export function StageReplay({
   concerts,
@@ -34,6 +34,10 @@ export function StageReplay({
   const [audioError, setAudioError] = useState(false)
   const { disabled } = useCinematicMotion()
   const running = playing && !disabled
+  const ended = concerts.length > 1 && index >= concerts.length
+  const years = [...new Set(concerts.map((concert) => concert.date.slice(0, 4)))]
+  const best = concerts.reduce<Concert | null>((top, concert) =>
+    concert.personal_rating != null && (top?.personal_rating == null || concert.personal_rating > top.personal_rating) ? concert : top, null)
   const current = concerts[Math.min(index, concerts.length - 1)]
   useEffect(() => {
     dialog.current?.showModal()
@@ -44,8 +48,10 @@ export function StageReplay({
   useEffect(() => {
     if (!running) return
     const timer = window.setTimeout(() => {
-      if (index >= concerts.length - 1) setPlaying(false)
-      else setIndex((value) => value + 1)
+      if (index >= concerts.length - 1) {
+        setPlaying(false)
+        if (concerts.length > 1) setIndex(concerts.length)
+      } else setIndex((value) => value + 1)
     }, 4400)
     return () => window.clearTimeout(timer)
   }, [running, index, concerts.length])
@@ -118,7 +124,20 @@ export function StageReplay({
           <X size={20} />
         </button>
       </div>
-      {current ? (
+      {years.length > 1 ? <div className="stage-replay-years" role="group" aria-label="Jump to a year">
+        {years.map((year) => <button key={year} type="button" aria-pressed={!ended && current?.date.startsWith(year)}
+          onClick={() => { setPlaying(false); setIndex(concerts.findIndex((concert) => concert.date.startsWith(year))) }}>{year}</button>)}
+      </div> : null}
+      {ended ? (
+        <div className="stage-replay-frame stage-replay-end">
+          <div className="stage-replay-copy" role="status">
+            <span className="stage-eyebrow">{period === 'all' ? `${years[0]} to ${years[years.length - 1]}` : period}</span>
+            <h2>{concerts.length} shows.</h2>
+            {best ? <p>Best night: {artistName(best.artist)}, {stageDate(best.date)} ({rating.compact(best.personal_rating!)})</p> : null}
+            <button type="button" className="stage-action" onClick={() => setIndex(0)}>Start again</button>
+          </div>
+        </div>
+      ) : current ? (
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={current.id}
@@ -144,7 +163,7 @@ export function StageReplay({
             ) : null}
             <div className="stage-replay-copy" aria-live="polite">
               <span className="stage-eyebrow">{stageDate(current.date)}</span>
-              <h2>{current.artist}</h2>
+              <h2>{artistName(current.artist)}</h2>
               <p>{current.venue.replace(/\s*\([^)]*\)\s*$/, '')}</p>
               {current.personal_rating != null ? (
                 <m.div
@@ -154,7 +173,7 @@ export function StageReplay({
                   transition={{ delay: disabled ? 0 : 0.45 }}
                 >
                   <strong>{rating.compact(current.personal_rating)}</strong>
-                  <span>/ 100 · Your rating</span>
+                  <span>{rating.suffix || '/ 100'} · Your rating</span>
                 </m.div>
               ) : null}
             </div>
@@ -176,14 +195,14 @@ export function StageReplay({
           <ArrowLeft size={20} />
         </button>
         <span>
-          {current ? index + 1 : 0} / {concerts.length}
+          {current ? Math.min(index + 1, concerts.length) : 0} / {concerts.length}
         </span>
         {!disabled && current ? (
           <button
             type="button"
             aria-label={running ? 'Pause Replay' : 'Play Replay'}
             onClick={() => {
-              if (!playing && index === concerts.length - 1) setIndex(0)
+              if (!playing && index >= concerts.length - 1) setIndex(0)
               setPlaying((v) => !v)
             }}
           >
@@ -193,7 +212,7 @@ export function StageReplay({
         <button
           type="button"
           aria-label="Next show"
-          disabled={index >= concerts.length - 1}
+          disabled={concerts.length < 2 || index >= concerts.length}
           onClick={() => {
             setPlaying(false)
             setIndex((i) => i + 1)

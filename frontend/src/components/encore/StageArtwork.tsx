@@ -10,30 +10,37 @@ export function StageArtwork({
   image,
   kind = 'concert',
   hero = false,
+  name,
 }: {
   image?: string | null
   kind?: ArtworkKind
   hero?: boolean
+  /** Set in type when there is no picture of the artist. */
+  name?: string
 }) {
   const [failedImage, setFailedImage] = useState<string | null>(null)
   const Icon = kind === 'album' ? Disc3 : AudioLines
+  // Ticketmaster's /dam/c/ pictures are stock crowd shots for a category, not the artist.
+  const artwork = image?.includes('ticketm.net/dam/c/') ? null : image
   return (
     <span className={`encore-artwork encore-artwork-${kind}`} aria-hidden="true">
-      {image && image !== failedImage ? (
+      {artwork && artwork !== failedImage ? (
         <img
-          src={resizeArtwork(image, hero ? 960 : 400)}
-          srcSet={hero ? featuredArtworkSrcSet(image) : artworkSrcSet(image, [240, 400, 640])}
+          src={resizeArtwork(artwork, hero ? 960 : 400)}
+          srcSet={hero ? featuredArtworkSrcSet(artwork) : artworkSrcSet(artwork, [240, 400, 640])}
           sizes={hero ? '100vw' : '(max-width: 650px) 45vw, 260px'}
           loading={hero ? 'eager' : 'lazy'}
           fetchPriority={hero ? 'high' : undefined}
           decoding="async"
           alt=""
           referrerPolicy="no-referrer"
-          onError={() => setFailedImage(image)}
+          onError={() => setFailedImage(artwork)}
         />
-      ) : !hero ? (
+      ) : hero ? null : name ? (
+        <b className="encore-artwork-name">{name}</b>
+      ) : (
         <Icon size={36} strokeWidth={1.15} />
-      ) : null}
+      )}
     </span>
   )
 }
@@ -105,7 +112,7 @@ export function PosterLink({
   const Tag = href ? 'a' : 'div'
   return (
     <Tag className="encore-poster-link" data-motion-disabled={disabled} href={href}>
-      <StageArtwork image={image} kind={kind} />
+      <StageArtwork image={image} kind={kind} name={title} />
       <span className="encore-poster-caption">
         <strong>{title}</strong>
         {typeof subtitle === 'string' ? <small>{subtitle}</small> : subtitle}

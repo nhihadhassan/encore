@@ -577,3 +577,20 @@ def test_tavily_result_maps_only_explicit_toronto_event_details():
     assert suggestion.date == "2026-09-13"
     assert suggestion.venue == "Coca-Cola Coliseum"
     assert suggestion.city == "Toronto"
+
+
+def test_stock_crowd_photos_are_not_used_as_artist_art():
+    from backend.discovery_routes import _best_image
+
+    stock = {"url": "https://s1.ticketm.net/dam/c/a.jpg", "width": 2048, "fallback": True}
+    real = {"url": "https://s1.ticketm.net/dam/a/b.jpg", "width": 640, "fallback": False}
+    assert _best_image([stock, real]) == real["url"]
+    assert _best_image([stock]) is None
+
+
+def test_hip_hop_genres_share_one_name():
+    from backend.library_routes import _genre
+
+    assert {_genre(value) for value in ["Hip-Hop", "hip hop", "Hip-Hop/Rap"]} == {"Hip-Hop/Rap"}
+    assert _genre("Latin") == "Latin"
+    assert _genre(None) is None

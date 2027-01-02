@@ -193,7 +193,12 @@ def _tour_name(event_name: str, artist: str) -> Optional[str]:
 
 def _best_image(images: list[dict[str, Any]]) -> Optional[str]:
     """Pick the widest usable image, preferring non-cropped wide art."""
-    usable = [image for image in images if isinstance(image.get("url"), str)]
+    # "fallback" marks the provider's stock crowd photo, which is not a picture of the artist.
+    usable = [
+        image
+        for image in images
+        if isinstance(image.get("url"), str) and not image.get("fallback")
+    ]
     if not usable:
         return None
     preferred = [image for image in usable if image.get("ratio") in {"16_9", "3_2"}] or usable

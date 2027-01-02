@@ -111,7 +111,7 @@
   display: grid;
   place-items: center;
   perspective: 900px;
-  animation: show-arrive 1s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation: show-arrive 1s cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
 .show-object > * {
   transform-style: preserve-3d;

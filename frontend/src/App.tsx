@@ -16,6 +16,7 @@ import { useHeaderBadges } from './components/social/useHeaderBadges'
 import { SiteFooter } from './components/SiteFooter'
 import { useEncoreSignOut } from './session/AccountActions'
 import { ConcertCard } from './components/ConcertCard'
+import { ConfirmDialog } from './components/ConfirmDialog'
 import { ConcertDetailOverlay } from './components/ConcertDetailOverlay'
 import { FiltersBar } from './components/FiltersBar'
 import { StageFilters } from './components/stage/StageFilters'
@@ -451,7 +452,13 @@ function ConcertDashboard({ member }: DashboardProps) {
   const navigateHeader = (event: MouseEvent<HTMLAnchorElement>) =>
     navigateFromLink(event, readDashboardRoute(new URL(event.currentTarget.href)))
 
-  const library = cloud.library
+  const [confirmingDelete, setConfirmingDelete] = useState<{ concert: Concert; done?: () => void } | null>(null)
+  // A deleted show leaves the screen at once but is only removed after the Undo time has passed.
+  const [deletingIds, setDeletingIds] = useState<string[]>([])
+  const deleteTimers = useRef(new Map<string, number>())
+  const library = useMemo(() => cloud.library && deletingIds.length
+    ? { ...cloud.library, concerts: cloud.library.concerts.filter((concert) => !deletingIds.includes(concert.id)) }
+    : cloud.library, [cloud.library, deletingIds])
   const selectedConcert = route.kind === 'detail' ? library?.concerts.find((concert) => concert.id === route.concertId) ?? null : null
   const selectedAlbum = route.kind === 'album-detail' ? albumCloud.albums.find((album) => album.id === route.albumId) ?? null : null
   const pageMetadata = useMemo(() => buildPageMetadata({
@@ -797,14 +804,29 @@ function ConcertDashboard({ member }: DashboardProps) {
     }
   }
 
-  const deleteConcert = async (concert: Concert) => {
-    if (!window.confirm(`Delete ${concert.artist}? This removes it from your library.`)) return false
-    await cloud.executeMutation(
-      makeMutation('DELETE', `/v1/concerts/${concert.id}`, { expected_row_version: concert.row_version }, `Delete ${concert.artist}`),
-      (current) => ({ ...current, concerts: current.concerts.filter((row) => row.id !== concert.id) }),
-    )
-    flashNotice(`${concert.artist} queued for deletion`)
-    return true
+  const deleteConcert = (concert: Concert, done?: () => void) => setConfirmingDelete({ concert, done })
+
+  const removeConcert = ({ concert, done }: { concert: Concert; done?: () => void }) => {
+    setConfirmingDelete(null)
+    setDeletingIds((current) => [...current, concert.id])
+    const restore = () => setDeletingIds((current) => current.filter((id) => id !== concert.id))
+    deleteTimers.current.set(concert.id, window.setTimeout(() => {
+      deleteTimers.current.delete(concert.id)
+      void cloud.executeMutation(
+        makeMutation('DELETE', `/v1/concerts/${concert.id}`, { expected_row_version: concert.row_version }, `Delete ${concert.artist}`),
+        (current) => ({ ...current, concerts: current.concerts.filter((row) => row.id !== concert.id) }),
+      ).finally(restore)
+    }, 8000))
+    flashNotice(`${concert.artist} deleted`, false, {
+      label: 'Undo',
+      run: () => {
+        window.clearTimeout(deleteTimers.current.get(concert.id))
+        deleteTimers.current.delete(concert.id)
+        restore()
+        setNotice(null)
+      },
+    })
+    done?.()
   }
 
   const saveArtwork = async (concert: Concert, image: string | null) => {
@@ -1011,7 +1033,7 @@ function ConcertDashboard({ member }: DashboardProps) {
     {selectedConcert ? <Suspense fallback={<ViewLoading compact label="Loading concert details" />}><ConcertDetail cinematic={stageView} concert={selectedConcert} member={member}
       hiddenFromArchive={hiddenConcerts.has(selectedConcert.id)}
       onToggleArchiveVisibility={selectedConcert.status === 'Cancelled' ? () => toggleConcertArchiveVisibility(selectedConcert) : undefined}
-      onAttendance={(value) => setAttendance(selectedConcert, value)} milestones={milestones.get(selectedConcert.id) ?? []} onArtwork={openArtwork} onClose={closeConcertOverlay} onEdit={(row) => { setEditing(row); setFormError(''); setDialogOpen(true) }} onDelete={(row) => { void deleteConcert(row).then((deleted) => { if (deleted) navigate({ kind: stageView ? 'stage' : 'concerts' }, true) }) }} /></Suspense> : <section className="detail-not-found"><ArrowLeft size={22} aria-hidden="true" /><h1 id="detail-title" tabIndex={-1}>Concert not found</h1><p>This concert may have been deleted or is not available in your library.</p><button className="button button-primary" type="button" onClick={closeConcertOverlay}>Back to concerts</button></section>}
+      onAttendance={(value) => setAttendance(selectedConcert, value)} milestones={milestones.get(selectedConcert.id) ?? []} onArtwork={openArtwork} onClose={closeConcertOverlay} onEdit={(row) => { setEditing(row); setFormError(''); setDialogOpen(true) }} onDelete={(row) => deleteConcert(row, () => navigate({ kind: stageView ? 'stage' : 'concerts' }, true))} /></Suspense> : <section className="detail-not-found"><ArrowLeft size={22} aria-hidden="true" /><h1 id="detail-title" tabIndex={-1}>Concert not found</h1><p>This concert may have been deleted or is not available in your library.</p><button className="button button-primary" type="button" onClick={closeConcertOverlay}>Back to concerts</button></section>}
   </ConcertDetailOverlay> : null
   return (
     <AlbumSuggestionContext value={suggestions}>
@@ -1041,7 +1063,7 @@ function ConcertDashboard({ member }: DashboardProps) {
           <FiltersBar genres={genres} genre={genre} search={search} sort={sort} status={status} onGenreChange={setGenre} onSearchChange={setSearch} onSortChange={setSort} onStatusChange={setStatus} />
           {archiveVisibility}
           <p className="list-meta">Showing {filteredConcerts.length} of {archiveConcerts.length} concerts</p>
-          {filteredConcerts.length ? <><h2 className="sr-only" id="concert-archive-title">Concert archive</h2><section className="concert-grid" aria-labelledby="concert-archive-title">{filteredConcerts.map((concert, index) => <ConcertCard key={concert.id} concert={concert} index={index} onArtwork={openArtwork} onDelete={(row) => void deleteConcert(row)} onEdit={(row) => { setEditing(row); setFormError(''); setDialogOpen(true) }} onOpen={openConcert} />)}</section></> : <section className="empty-state"><h2>{library.concerts.length ? 'No concerts match' : 'Add your first concert'}</h2>{library.concerts.length ? <p>Clear a filter or try another artist or venue.</p> : null}{!library.concerts.length ? <button className="button button-primary" type="button" onClick={openNew}>Add concert</button> : null}</section>}
+          {filteredConcerts.length ? <><h2 className="sr-only" id="concert-archive-title">Concert archive</h2><section className="concert-grid" aria-labelledby="concert-archive-title">{filteredConcerts.map((concert, index) => <ConcertCard key={concert.id} concert={concert} index={index} onArtwork={openArtwork} onDelete={(row) => deleteConcert(row)} onEdit={(row) => { setEditing(row); setFormError(''); setDialogOpen(true) }} onOpen={openConcert} />)}</section></> : <section className="empty-state"><h2>{library.concerts.length ? 'No concerts match' : 'Add your first concert'}</h2>{library.concerts.length ? <p>Clear a filter or try another artist or venue.</p> : null}{!library.concerts.length ? <button className="button button-primary" type="button" onClick={openNew}>Add concert</button> : null}</section>}
         </div>
         <div className="ranking-column"><RankedSummary personal={personalScopedRankings} /></div>
       </main> : route.kind === 'friends' ? <Suspense fallback={<ViewLoading />}>{scope && member.friends_enabled ? <Friends stage={Boolean(previewScope)} key={route.eventId ?? 'feed'} scope={scope} eventId={route.eventId} /> : <main className="feature-shell"><p>Sign in to use Friends.</p></main>}</Suspense> : route.kind === 'albums' ? <Suspense fallback={<ViewLoading label="Loading album journal" />}><AlbumLibrary switcher={<LibrarySwitch current="albums" onNavigate={navigateHeader} />} albums={albumCloud.albums} currentUserId={member.user_id} error={albumCloud.error} loading={albumCloud.loading} onAdd={() => openAlbumSearch()} onOpen={openAlbum} /></Suspense> : route.kind === 'album-detail' ? selectedAlbum ? <Suspense fallback={<ViewLoading label="Loading album journal" />}>{route.editing ? <AlbumReviewStudio allowScoreOnly={Boolean(previewScope)} album={selectedAlbum} currentUserId={member.user_id} error={albumError} saving={albumSaving} onCancel={() => navigate({ kind: 'album-detail', albumId: selectedAlbum.id, editing: false }, true)} onSave={(review) => saveReview(selectedAlbum, review)} /> : <AlbumJournal previewScope={previewScope} album={selectedAlbum} currentUserId={member.user_id} members={library.members} onBack={(event) => navigateFromLink(event, { kind: 'albums' }, true)} onEdit={() => navigate({ kind: 'album-detail', albumId: selectedAlbum.id, editing: true })} />}</Suspense> : <main className="feature-shell"><section className="detail-not-found"><ArrowLeft size={22} aria-hidden="true" /><h1 data-view-heading tabIndex={-1}>Album not found</h1><p>This album may have been removed or is not available in the shared journal.</p><a className="button button-primary" href="/?view=albums" onClick={(event) => navigateFromLink(event, { kind: 'albums' }, true)}>Back to albums</a></section></main> : route.kind === 'stats' ? <main className="feature-shell companion-shell"><Suspense fallback={<ViewLoading />}><StatsDashboard analytics={route.scope === 'personal' ? library.personal_analytics : library.analytics} concerts={route.scope === 'personal' ? personalConcerts : library.concerts} memberName={member.display_name} rankings={route.scope === 'personal' ? personalScopedRankings : combinedRankings} scope={route.scope} onEditConcert={(row) => { setEditing(row); setFormError(''); setDialogOpen(true) }} onScopeChange={(scope) => navigate({ kind: 'stats', scope }, true)} /></Suspense></main> : route.kind === 'recap' ? <main className="feature-shell companion-shell"><Suspense fallback={<ViewLoading />}><LiveWrapped concerts={personalConcerts} analytics={library.personal_analytics} memberName={member.display_name} onOpenScrapbook={(event) => navigateFromLink(event, { kind: 'scrapbook' })} /></Suspense></main>
@@ -1058,9 +1080,13 @@ function ConcertDashboard({ member }: DashboardProps) {
         classic: route.kind === 'concerts',
         darkMode,
         onNavigate: (event) => navigateFromLink(event, readDashboardRoute(new URL(event.currentTarget.href))),
-        onSearch: (query) => navigate({ kind: 'stage', query }),
         onThemeToggle: toggleTheme,
       }} />
+      {confirmingDelete ? <ConfirmDialog title={`Delete ${confirmingDelete.concert.artist}?`}
+        message={confirmingDelete.concert.attendees.some((row) => row.user_id !== member.user_id)
+          ? 'It is removed for everyone who went, with their ratings and notes.'
+          : 'It is removed from your library, with your rating and notes.'}
+        action="Delete concert" onCancel={() => setConfirmingDelete(null)} onConfirm={() => removeConcert(confirmingDelete)} /> : null}
       {dialogOpen ? <Suspense fallback={null}><AddConcertDialog concert={editing} concerts={library.concerts} currentUserId={member.user_id} error={formError} members={member.library_id ? library.members.filter((row) => row.user_id === member.user_id) : library.members} open saving={saving} onClose={closeConcertEditor} onSave={saveConcert} onSaveReview={stageEditorOpener.current ? saveStageReview : undefined} recovery={reviewRecovery ? { draft: reviewRecovery.body as ReviewWrite, onSave: editing && reviewRecovery.reviewIssue?.kind === 'invalid' ? saveRecoveredReview : undefined, onDiscard: discardRecoveredReview } : undefined} /></Suspense> : null}
       {albumDialogOpen ? <Suspense fallback={null}><AlbumImportDialog open initialQuery={albumQuery} onClose={() => setAlbumDialogOpen(false)} onImported={(albumId, message) => void importedAlbum(albumId, message)} /></Suspense> : null}
       {artworkDialogOpen ? <Suspense fallback={null}><ArtworkDialog concert={artworkEditing} error={artworkError} open saving={artworkSaving} onClose={() => { setArtworkDialogOpen(false); setArtworkEditing(null) }} onSave={saveArtwork} /></Suspense> : null}

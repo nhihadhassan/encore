@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CalendarDays } from 'lucide-react'
 import { animate, m, useReducedMotion } from 'motion/react'
 import type { Concert } from '../types'
+import { artistName } from './stage/stageDate'
 import { daysUntil, localDate } from '../lib/localDate'
 
 const formatDate = (value: string) =>
@@ -48,7 +49,7 @@ export function StatsStrip({ concerts }: { concerts: Concert[] }) {
         <span className="stat-label">Next concert</span>
         {nextConcert ? <div className="next-concert-row">
           {nextConcert.image ? <m.img key={nextConcert.image} initial={{ opacity: 0 }} animate={{ opacity: 1 }} src={nextConcert.image} alt="" width="54" height="54" decoding="async" /> : null}
-          <div><strong>{nextConcert.artist}</strong><span className="stat-detail"><CalendarDays size={14} />{formatDate(nextConcert.date)}</span></div>
+          <div><strong>{artistName(nextConcert.artist)}</strong><span className="stat-detail"><CalendarDays size={14} />{formatDate(nextConcert.date)}</span></div>
           <div className="next-concert-countdown" aria-label={`${nextConcertDays} days until ${nextConcert.artist}`}>
             <strong>{nextConcertDays === 0 ? 'Today' : `${nextConcertDays}d`}</strong>
             <span>{formatWeekday(nextConcert.date)}</span>

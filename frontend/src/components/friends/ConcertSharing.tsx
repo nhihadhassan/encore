@@ -110,7 +110,7 @@ export function ConcertSharing({ concert, scope, memberId, socialEnabled, commer
       </button>
       {favorite}
       {reviewCard}
-      {canSharePlan ? <button className="button button-primary" type="button" disabled={busy}
+      {canSharePlan ? <button className="button button-secondary" type="button" disabled={busy}
         aria-expanded={editKind === 'going'} aria-controls={shareEditorId}
         onClick={() => editKind === 'going' ? setEditKind(null) : start('going')}>
         <Share size={16} aria-hidden="true" />Share Going
@@ -138,14 +138,17 @@ export function ConcertSharing({ concert, scope, memberId, socialEnabled, commer
     {error ? <p role="alert">{error}</p> : null}
     {notice ? <p role="status">{notice}</p> : null}
     {posts.error ? <p role="alert">{posts.error.message}</p> : null}
-    {posts.data?.map((post) => <div className="friends-actions" key={post.id}>
-      <a href={commercialEnabled ? `/?view=activity&post=${post.id}` : `/?show=${post.event_id}`}>{post.kind === 'going' ? 'Shared plan' : 'Shared review'}</a>
-      <button className="button button-secondary" type="button" onClick={() => start(post.kind)} disabled={busy}>Update</button>
-      <button className="button button-secondary" type="button" disabled={busy}
-        onClick={() => void run(async () => {
-          await apiRequest(`/v1/friends/posts/${post.id}`, { method: 'DELETE' }, undefined, scope)
-        }, 'Post withdrawn.')}>Withdraw</button>
-    </div>)}
+    {posts.data?.length ? <details className="detail-shared">
+      <summary className="button button-secondary">Shared<ChevronDown size={14} aria-hidden="true" /></summary>
+      {posts.data.map((post) => <div className="friends-actions" key={post.id}>
+        <a href={commercialEnabled ? `/?view=activity&post=${post.id}` : `/?show=${post.event_id}`}>{post.kind === 'going' ? 'Shared plan' : 'Shared review'}</a>
+        <button className="button button-secondary" type="button" onClick={() => start(post.kind)} disabled={busy}>Update</button>
+        <button className="button button-secondary" type="button" disabled={busy}
+          onClick={() => void run(async () => {
+            await apiRequest(`/v1/friends/posts/${post.id}`, { method: 'DELETE' }, undefined, scope)
+          }, 'Post withdrawn.')}>Withdraw</button>
+      </div>)}
+    </details> : null}
     {canPostReview ? <div className="friends-actions">
       <button className="button button-secondary" type="button" disabled={busy}
         aria-expanded={editKind === 'review'} aria-controls={shareEditorId}
