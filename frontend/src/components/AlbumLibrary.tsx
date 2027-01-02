@@ -4,7 +4,7 @@ import { MotionToggle } from './cinematic/CinematicMotion'
 import { Tilt } from './stage/Tilt'
 import { useCinematicMotion } from '../hooks/useCinematicMotion'
 import { RecordRoom } from './cinematic/RecordRoom'
-import { Disc3, Plus, Search } from 'lucide-react'
+import { Disc3, Plus } from 'lucide-react'
 import type { Album } from '../types'
 import { AlbumRecap } from './AlbumRecap'
 import { UpNext } from './encore/ShowAlbum'
@@ -77,9 +77,8 @@ export function AlbumLibrary({
           <p role="status">Loading albums…</p>
         ) : !albums.length ? (
           <div className="stage-empty">
-            <h3>No albums yet.</h3>
-            <p>Find one on Spotify, then rate it track by track.</p>
-            <button type="button" className="stage-action" onClick={onAdd}><Search size={17} aria-hidden="true" />Search Spotify</button>
+            <h3>No reviews yet.</h3>
+            <p>Review an album and it appears here.</p>
           </div>
         ) : view === 'shelf' ? (
           <RecordRoom albums={albums} onOpen={onOpen} />

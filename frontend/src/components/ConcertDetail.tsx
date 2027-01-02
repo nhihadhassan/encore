@@ -17,6 +17,7 @@ import { FavoriteButton } from './encore/AlbumTools'
 import { DetailAlbum } from './encore/ShowAlbum'
 import { ConcertSharing } from './friends/ConcertSharing'
 import './ConcertDetail.css'
+import { artistName } from './stage/stageDate'
 
 interface ConcertDetailProps {
   onAttendance?: (status: AttendanceStatus) => Promise<void>
@@ -102,7 +103,7 @@ export function ConcertDetail({ cinematic = false, concert, member, milestones, 
             {hiddenFromArchive ? <span className="chip">Hidden from archive</span> : null}
             {concert.pending ? <span className="chip pending-chip">Pending sync</span> : null}
           </div>
-          <h1 id="detail-title" data-view-heading tabIndex={-1}>{concert.artist}</h1>
+          <h1 id="detail-title" data-view-heading tabIndex={-1}>{artistName(concert.artist)}</h1>
           {concert.tour ? <p>{concert.tour}</p> : null}
         </header>
 
@@ -124,7 +125,8 @@ export function ConcertDetail({ cinematic = false, concert, member, milestones, 
                   {ratingTier ? <span className="sr-only">{ratingTier.label}</span> : null}
                 </div> : null}
               </div>
-              {concert.combined_rating !== null ? <div className="detail-rating-combined"><span>Combined</span><strong>{rating.full(concert.combined_rating)}</strong></div> : null}
+              {concert.combined_rating !== null && (concert.personal_rating === null || concert.reviews.filter((review) => review.final_rating !== null).length > 1)
+                ? <div className="detail-rating-combined"><span>{concert.reviews.filter((review) => review.final_rating !== null).length > 1 ? `Average of ${concert.reviews.filter((review) => review.final_rating !== null).length} ratings` : 'Shared rating'}</span><strong>{rating.full(concert.combined_rating)}</strong></div> : null}
             </div>
             {showMemberRatings ? <dl className="detail-scores" aria-label="Member ratings">
               {concert.reviews.map((review) => <div key={review.id}>
@@ -134,6 +136,13 @@ export function ConcertDetail({ cinematic = false, concert, member, milestones, 
             </dl> : null}
             {ratedScores.length ? <dl className="detail-scores detail-score-breakdown">{ratedScores.map(([label, score]) => <div key={label}><dt>{label}</dt><dd>{cinematic ? <><span aria-hidden="true">{rating.format(score!)}</span><span className="sr-only">{rating.accessible(score!)}</span></> : rating.full(score!)}</dd></div>)}</dl> : null}
           </section> : null}
+
+          {personalReview?.notes ? <section className="detail-notes" aria-labelledby="memory-title">
+            <div className="detail-section-heading"><Star aria-hidden="true" /><h2 id="memory-title">Your memory</h2><button type="button" onClick={() => onEdit(concert)}><Pencil size={15} />Edit review</button></div>
+            <p>{personalReview.notes}</p>
+          </section> : null}
+
+          {concert.notes ? <section className="detail-notes detail-event-notes" aria-labelledby="event-notes-title"><div className="detail-section-heading"><Music2 aria-hidden="true" /><h2 id="event-notes-title">Event notes</h2></div><p>{concert.notes}</p></section> : null}
 
           {concert.pending || concert.status === 'Cancelled' ? null
             : <DetailAlbum concertId={concert.id} upcoming={concert.status === 'Want to Go'} />}
@@ -158,9 +167,9 @@ export function ConcertDetail({ cinematic = false, concert, member, milestones, 
               <span>{verifiedSetlist.tracks.length} songs</span>
               <a href={verifiedSetlist.sourceUrl} target="_blank" rel="noreferrer">Source <ExternalLink size={13} aria-hidden="true" /></a>
             </div>
-            <p className="detail-tracklist-caption">{verifiedSetlist.isPartial
-              ? 'The online report marks this setlist as incomplete; only the songs listed there are shown.'
-              : 'Set order is listed online; song-by-song performance time codes were not provided.'}</p>
+            {verifiedSetlist.isPartial ? <p className="detail-tracklist-caption">Incomplete: only the songs listed online are shown.</p> : null}
+            <details className="detail-tracklist-more">
+            <summary>Show songs</summary>
             <ol className="detail-tracklist-songs">
               {verifiedSetlist.tracks.map((track, index) => <li key={`${track.title}-${index}`}>
                 <span className="detail-tracklist-number">{String(index + 1).padStart(2, '0')}</span>
@@ -170,17 +179,11 @@ export function ConcertDetail({ cinematic = false, concert, member, milestones, 
                   {track.note ? <small>{track.note}</small> : null}
                 </div>
                 {track.timecode ? <time className="detail-tracklist-time">{track.timecode}</time> : null}
-                <a className="detail-tracklist-spotify" href={spotifySearchUrl(track)} target="_blank" rel="noreferrer">Spotify <ExternalLink size={12} aria-hidden="true" /></a>
+                <a className="detail-tracklist-spotify" href={spotifySearchUrl(track)} target="_blank" rel="noreferrer" aria-label={`Find ${track.title} on Spotify`} title="Find on Spotify"><ExternalLink size={16} aria-hidden="true" /></a>
               </li>)}
             </ol>
+            </details>
           </section> : null}
-
-          {personalReview?.notes ? <section className="detail-notes" aria-labelledby="memory-title">
-            <div className="detail-section-heading"><Star aria-hidden="true" /><h2 id="memory-title">Your memory</h2><button type="button" onClick={() => onEdit(concert)}><Pencil size={15} />Edit review</button></div>
-            <p>{personalReview.notes}</p>
-          </section> : null}
-
-          {concert.notes ? <section className="detail-notes detail-event-notes" aria-labelledby="event-notes-title"><div className="detail-section-heading"><Music2 aria-hidden="true" /><h2 id="event-notes-title">Event notes</h2></div><p>{concert.notes}</p></section> : null}
 
           {milestones.length ? <section className="detail-milestones" aria-label="Archive milestones">{milestones.map((milestone) => <p key={milestone.label}><Star size={15} aria-hidden="true" />{milestone.label}</p>)}</section> : null}
 

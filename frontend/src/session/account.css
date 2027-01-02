@@ -40,7 +40,7 @@
 .encore-account-intro p span {
   display: inline-block;
   transform-origin: 50% 100%;
-  animation: encore-word 0.8s cubic-bezier(.2, .9, .25, 1.2) both;
+  animation: encore-word 0.8s cubic-bezier(.2, .9, .25, 1) both;
 }
 
 @keyframes encore-word { from { opacity: 0; transform: translateY(60px) rotateX(-85deg); } }

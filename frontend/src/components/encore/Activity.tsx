@@ -601,7 +601,7 @@ export function Home({ scope, personalConcerts, onAddConcert, onOpenConcert }: {
   return (
     <main>
       <div className="stage-page encore-home-stage" data-motion={disabled ? 'off' : 'on'}>
-        <StageHero concert={featured} onOpen={onOpenConcert} onAdd={onAddConcert}
+        <StageHero compact concert={featured} onOpen={onOpenConcert} onAdd={onAddConcert}
           lead={featured?.status === 'Want to Go' ? countdown(featured.date, today) : undefined}>
           <MotionToggle />
         </StageHero>

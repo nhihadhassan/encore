@@ -15,6 +15,7 @@ import { archiveHealth, compareYear, comparisonObservations } from '../lib/archi
 import { createShowShareCard } from '../lib/showShareCard'
 import { downloadBlob } from '../lib/exports'
 import './ConcertRatingBadge.css'
+import { artistName, stageDate } from './stage/stageDate'
 
 interface StatsDashboardProps {
   analytics: Analytics
@@ -77,6 +78,7 @@ const formatShowDate = (iso: string) => {
 }
 
 function LyricCard({ state, subject }: { state: LyricState; subject: LyricSubject | undefined }) {
+  const [expanded, setExpanded] = useState(false)
   const title = subject?.track ? `${subject.track} · ${subject.artist}` : subject?.artist
   return (
     <article className="lyric-card">
@@ -94,7 +96,8 @@ function LyricCard({ state, subject }: { state: LyricState; subject: LyricSubjec
             </div>
             <div className="lyric-text">
               {state.data.fragment ? <p className="lyric-fragment">"{state.data.fragment}"</p> : null}
-              <p className="lyric-annotation">{state.data.annotation}</p>
+              <p className="lyric-annotation" data-open={expanded}>{state.data.annotation}</p>
+              {(state.data.annotation?.length ?? 0) > 180 ? <button type="button" className="lyric-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? 'Show less' : 'Show more'}</button> : null}
             </div>
           </div>}
     </article>
@@ -113,7 +116,7 @@ export function StatsDashboard({ analytics, concerts, memberName, rankings, scop
   const yearBars = [...analytics.yearly_trends].sort((a, b) => a.year - b.year)
   const yearMax = Math.max(1, ...yearBars.map(row => row.attended))
   const lyricSubjects = useMemo(() => {
-    const subjects = concerts.filter((concert) => concert.status !== 'Cancelled').map((concert) => ({ label: concert.status === 'Want to Go' ? 'Upcoming concert' : 'From your archive', artist: concert.artist.replace(/\s+20\d{2}$/i, '') }))
+    const subjects = concerts.filter((concert) => concert.status !== 'Cancelled').map((concert) => ({ label: concert.status === 'Want to Go' ? 'Upcoming concert' : 'From your archive', artist: artistName(concert.artist) }))
     return { recent: dailyPick(subjects), concert: dailyPick(subjects, 3) }
   }, [concerts])
   const recentLyric = useLyricBreakdown(lyricSubjects.recent)
@@ -122,7 +125,8 @@ export function StatsDashboard({ analytics, concerts, memberName, rankings, scop
   const latestYear = years[0]
   const archiveStory = useMemo(() => buildConcertStory(concerts, 'all'), [concerts])
   const health = useMemo(() => archiveHealth(concerts, scope), [concerts, scope])
-  const comparisonYears = years.slice(0, 2)
+  // A year with nothing attended yet has nothing to compare.
+  const comparisonYears = years.filter((year) => analytics.monthly_trends.some((row) => row.year === year && row.attended > 0)).slice(0, 2)
   const comparison = comparisonYears.length === 2 ? comparisonYears.map((year) => compareYear(concerts, year, scope)) : []
   const comparisonNotes = comparison.length === 2 ? comparisonObservations(comparison[0], comparison[1]) : []
 
@@ -153,8 +157,8 @@ export function StatsDashboard({ analytics, concerts, memberName, rankings, scop
   }, {})
   const busiestYear = Object.entries(yearlyTotals).sort((left, right) => right[1] - left[1])[0]
   const archiveStories = [
-    topRanking ? `Your highest-rated night: ${topRanking.artist} at ${rating.compact(topRanking.rating)} back in ${topRanking.concert_date.slice(0, 4)}.` : 'Rate a concert to crown your best night.',
-    archiveStory.closestRun ? `Your tightest run was ${archiveStory.closestRun.days} ${archiveStory.closestRun.days === 1 ? 'day' : 'days'} between ${archiveStory.closestRun.first.artist} and ${archiveStory.closestRun.second.artist}.` : 'A second attended show will reveal your tightest live run.',
+    topRanking ? `Your highest-rated night: ${artistName(topRanking.artist)} at ${rating.compact(topRanking.rating)} back in ${topRanking.concert_date.slice(0, 4)}.` : 'Rate a concert to crown your best night.',
+    archiveStory.closestRun ? `Your tightest run was ${archiveStory.closestRun.days} ${archiveStory.closestRun.days === 1 ? 'day' : 'days'} between ${artistName(archiveStory.closestRun.first.artist)} and ${artistName(archiveStory.closestRun.second.artist)}.` : 'A second attended show will reveal your tightest live run.',
     archiveStory.longestMonthlyStreak > 1 ? `Your longest streak ran for ${archiveStory.longestMonthlyStreak} consecutive months with at least one show.` : busiestYear ? `${busiestYear[0]} was your biggest year with ${busiestYear[1]} ${busiestYear[1] === 1 ? 'show' : 'shows'}.` : 'Your busiest year appears once the archive spans the calendar.',
     archiveStory.repeatArtists.length ? `${archiveStory.repeatArtists.length} ${archiveStory.repeatArtists.length === 1 ? 'artist has' : 'artists have'} earned repeat status; ${archiveStory.repeatArtists[0][0]} leads with ${archiveStory.repeatArtists[0][1]} shows.` : `${archiveStory.uniqueArtists} artists have made the archive so far.`,
   ]
@@ -218,8 +222,8 @@ export function StatsDashboard({ analytics, concerts, memberName, rankings, scop
       </header>
       {analytics.total_concerts ? <nav className="stats-section-links" aria-label="Stats sections">
         <a href="#rankings-title">All rankings</a>
-        <a href="#lyrics-title">Lyrics</a>
         <a href="#activity-title">Activity</a>
+        <a href="#lyrics-title">Lyrics</a>
       </nav> : null}
 
       {analytics.total_concerts ? <>
@@ -247,19 +251,12 @@ export function StatsDashboard({ analytics, concerts, memberName, rankings, scop
               const concert = concertById.get(row.concert_id)
               return <a className="stats-spotlight-show" href={`/?concert=${encodeURIComponent(row.concert_id)}`} key={row.concert_id}>
                 {concert?.image ? <img src={resizeArtwork(concert.image, 160)} alt="" loading="lazy" /> : <span className="stats-art-placeholder"><Music2 aria-hidden="true" /></span>}
-                <span><strong>{row.artist}</strong><small>{formatShowDate(row.concert_date)} · {row.concert_date.slice(0, 4)}</small></span><b ref={lightUp} className="tier-score" data-tier={rating.tier(row.rating)?.id} title={rating.tier(row.rating)?.label} aria-label={spokenRating(row.rating)}>{rating.compact(row.rating)}</b>
+                <span><strong>{artistName(row.artist)}</strong><small>{formatShowDate(row.concert_date)} · {row.concert_date.slice(0, 4)}</small></span><b ref={lightUp} className="tier-score" data-tier={rating.tier(row.rating)?.id} title={rating.tier(row.rating)?.label} aria-label={spokenRating(row.rating)}>{rating.compact(row.rating)}</b>
               </a>
             })}
             {!orderedRankings.length ? <p className="stats-inline-empty">No rated concerts in this scope yet.</p> : null}
           </section>
         </div>
-        <section className="stats-panel stats-lyrics" aria-labelledby="lyrics-title">
-          <div className="stats-panel-head"><h2 id="lyrics-title"><Quote aria-hidden="true" />Today's lyric breakdowns</h2><span>via Genius</span></div>
-          <div className="lyric-card-grid">
-            <LyricCard state={recentLyric} subject={lyricSubjects.recent} />
-            {lyricSubjects.concert ? <LyricCard state={concertLyric} subject={lyricSubjects.concert} /> : null}
-          </div>
-        </section>
         <div className="stats-rankings-layout">
         <section className="stats-panel stats-rankings" aria-labelledby="rankings-title">
           <div className="stats-panel-head"><h2 id="rankings-title">Rankings</h2><span>{orderedRankings.length} rated shows · Highest first</span></div>
@@ -268,7 +265,7 @@ export function StatsDashboard({ analytics, concerts, memberName, rankings, scop
             return <li key={row.concert_id}>
               <a className="stats-spotlight-show" href={`/?concert=${encodeURIComponent(row.concert_id)}`} aria-label={`Rank ${row.rank}: ${row.artist}, ${formatShowDate(row.concert_date)}, rated ${spokenRating(row.rating)}`}>
                 {concert?.image ? <img src={resizeArtwork(concert.image, 160)} alt="" loading="lazy" /> : <span className="stats-art-placeholder"><Music2 aria-hidden="true" /></span>}
-                <span><strong>{row.artist}</strong><small>{formatShowDate(row.concert_date)} · {row.concert_date.slice(0, 4)}</small></span><b ref={lightUp} className="tier-score" data-tier={rating.tier(row.rating)?.id} title={rating.tier(row.rating)?.label}>{rating.compact(row.rating)}</b>
+                <span><strong>{artistName(row.artist)}</strong><small>{formatShowDate(row.concert_date)} · {row.concert_date.slice(0, 4)}</small></span><b ref={lightUp} className="tier-score" data-tier={rating.tier(row.rating)?.id} title={rating.tier(row.rating)?.label}>{rating.compact(row.rating)}</b>
               </a>
               <button className="stats-ranking-share" type="button" aria-label={sharingRankingId === row.concert_id ? `Creating image for ${row.artist}` : shareResult?.concertId === row.concert_id ? shareResult.message : `Share ${row.artist} image`} title={shareResult?.concertId === row.concert_id ? shareResult.message : 'Share or save image'} disabled={sharingRankingId !== null} onClick={() => void shareRanking(row)}>
                 {shareResult?.concertId === row.concert_id && shareResult.success ? <Check size={16} aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
@@ -278,9 +275,9 @@ export function StatsDashboard({ analytics, concerts, memberName, rankings, scop
         </section>
 
         <div className="stats-grid">
-          {comparison.length === 2 ? <section className="stats-panel stats-year-comparison" aria-labelledby="year-comparison-title"><div className="stats-panel-head"><h3 id="year-comparison-title"><BarChart3 aria-hidden="true" />Year comparison</h3><span>{comparison[0].year} · {comparison[1].year}</span></div><div className="year-comparison-grid">{comparison.map((year) => <div key={year.year}><strong>{year.year}</strong><span>{year.attended} attended · {year.artists} artists · {year.venues} venues</span><span>{formatMoney(year.spend)} spent · {year.averageRating === null ? 'Unrated' : rating.compact(year.averageRating)}</span><span>{year.newArtists} new artists · {year.busiestMonth ?? 'No busiest month'}</span><small>{year.mostSeenArtist ? `Most seen: ${year.mostSeenArtist}` : 'No repeat artist yet'}</small></div>)}</div>{comparisonNotes.length ? <ul className="stats-observations">{comparisonNotes.map((note) => <li key={note}>{note}</li>)}</ul> : null}</section> : null}
+          {comparison.length === 2 ? <section className="stats-panel stats-year-comparison" aria-labelledby="year-comparison-title"><div className="stats-panel-head"><h3 id="year-comparison-title"><BarChart3 aria-hidden="true" />Year comparison</h3><span>{comparison[0].year} · {comparison[1].year}</span></div><div className="year-comparison-grid">{comparison.map((year) => <div key={year.year}><strong>{year.year}</strong><span>{year.attended} attended · {year.artists} artists · {year.venues} venues</span><span>{formatMoney(year.spend)} spent · {year.averageRating === null ? 'Unrated' : `Avg score ${rating.compact(year.averageRating)}`}</span><span>{year.newArtists} new artists · {year.busiestMonth ?? 'No busiest month'}</span><small>{year.mostSeenArtist ? `Most seen: ${year.mostSeenArtist}` : 'No repeat artist yet'}</small></div>)}</div>{comparisonNotes.length ? <ul className="stats-observations">{comparisonNotes.map((note) => <li key={note}>{note}</li>)}</ul> : null}</section> : null}
 
-          {health.length ? <section className="stats-panel stats-archive-health" aria-labelledby="archive-health-title"><div className="stats-panel-head"><h3 id="archive-health-title"><Sparkles aria-hidden="true" />Archive Health</h3><span>{health.length} records to enrich</span></div><p className="stats-panel-note">Optional details that can make older concert memories richer.</p><ul className="archive-health-list">{health.slice(0, 6).map(({ concert, issues }) => <li key={concert.id}><div><strong>{concert.artist}</strong><small>{concert.date} · Missing {issues.join(', ')}</small></div><button type="button" onClick={() => onEditConcert(concert)}>Update record</button></li>)}</ul></section> : null}
+          {health.length ? <section className="stats-panel stats-archive-health" aria-labelledby="archive-health-title"><div className="stats-panel-head"><h3 id="archive-health-title"><Sparkles aria-hidden="true" />Archive Health</h3></div><details className="archive-health-more"><summary>{health.length} {health.length === 1 ? 'show is' : 'shows are'} missing details</summary><ul className="archive-health-list">{health.slice(0, 6).map(({ concert, issues }) => <li key={concert.id}><div><strong>{artistName(concert.artist)}</strong><small>{stageDate(concert.date)} · Missing {issues.join(', ')}</small></div><button type="button" onClick={() => onEditConcert(concert)}>Update record</button></li>)}</ul></details></section> : null}
 
           <section className="stats-panel stats-artists" aria-labelledby="top-artists-title">
             <div className="stats-panel-head"><h3 id="top-artists-title"><Music2 aria-hidden="true" />Top artists</h3><span>By attended shows</span></div>
@@ -334,6 +331,13 @@ export function StatsDashboard({ analytics, concerts, memberName, rankings, scop
           </section>
         </div>
         </div>
+        <section className="stats-panel stats-lyrics" aria-labelledby="lyrics-title">
+          <div className="stats-panel-head"><h2 id="lyrics-title"><Quote aria-hidden="true" />Today's lyric breakdowns</h2><span>via Genius</span></div>
+          <div className="lyric-card-grid">
+            <LyricCard state={recentLyric} subject={lyricSubjects.recent} />
+            {lyricSubjects.concert ? <LyricCard state={concertLyric} subject={lyricSubjects.concert} /> : null}
+          </div>
+        </section>
       </> : <section className="stats-empty"><BarChart3 size={28} aria-hidden="true" /><h3>No stats in this scope yet</h3><p>Concerts will appear here once they are connected to this attendance history.</p></section>}
     </m.section>
   )

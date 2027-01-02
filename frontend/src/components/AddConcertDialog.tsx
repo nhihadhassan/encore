@@ -83,11 +83,12 @@ export function AddConcertDialog({
   const rating = useConcertRating()
   const [ratingDraft, setRatingDraft] = useState<ConcertRatingDraft | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const closeDialog = () => {
-    dialogRef.current?.close()
-    onClose()
-  }
   const formRef = useRef<HTMLFormElement>(null)
+  const baseline = useRef('')
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false)
+  const keepEditing = useRef<HTMLButtonElement>(null)
+  const [status, setStatus] = useState<string>(concert?.status ?? 'Want to Go')
+  const attending = status === 'Attended'
   const artworkRequest = useRef<AbortController | null>(null)
   const suggestionRequest = useRef<AbortController | null>(null)
   const statusTouched = useRef(false)
@@ -126,6 +127,41 @@ export function AddConcertDialog({
       types: unique(concerts.map((row) => row.type)),
     }
   }, [concerts])
+
+  const formState = () => formRef.current
+    ? JSON.stringify([...new FormData(formRef.current).entries()])
+    : ''
+  const dirty = () => !readOnlyDraft && Boolean(guestDraft.trim()
+    || serializeGuests(guests) !== serializeGuests(parseGuests(concert?.companions))
+    || formState() !== baseline.current)
+  const closeDialog = () => {
+    dialogRef.current?.close()
+    onClose()
+  }
+  // Closing never throws away typing without asking first.
+  const requestClose = () => {
+    if (dirty()) setConfirmingDiscard(true)
+    else closeDialog()
+  }
+  useEffect(() => {
+    if (confirmingDiscard) keepEditing.current?.focus()
+  }, [confirmingDiscard])
+  // Handled here, not through the dialog's cancel event, which the browser stops letting a page
+  // refuse on a second Escape. Open menus answer first and mark the key as used.
+  const escape = useRef(() => {})
+  escape.current = () => {
+    if (confirmingDiscard) setConfirmingDiscard(false)
+    else requestClose()
+  }
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !dialogRef.current?.open) return
+      event.preventDefault()
+      escape.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const loadArtwork = useCallback(async (query: string) => {
     const trimmedQuery = query.trim()
@@ -171,6 +207,9 @@ export function AddConcertDialog({
     let focusFrame: number | null = null
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
+    if (open && !baseline.current) baseline.current = formRef.current
+      ? JSON.stringify([...new FormData(formRef.current).entries()])
+      : ''
     if (open && reviewOnly) {
       if (readOnlyDraft) return
       const frame = window.requestAnimationFrame(() => {
@@ -275,6 +314,7 @@ export function AddConcertDialog({
     // touched here, a later date edit would silently revert a prefilled
     // Cancelled status back to "Want to Go".
     statusTouched.current = true
+    setStatus(form.elements.namedItem('status') instanceof HTMLSelectElement ? (form.elements.namedItem('status') as HTMLSelectElement).value : 'Want to Go')
     if (suggestion.image) setImageUrl(suggestion.image)
     setAppliedSuggestion(`${suggestion.date}|${suggestion.venue}`)
     // setlist.fm carries no artwork, so fall back to the iTunes lookup.
@@ -352,7 +392,7 @@ export function AddConcertDialog({
   }
 
   return (
-    <dialog ref={dialogRef} className="concert-dialog stage-surface stage-concert-editor" aria-labelledby="concert-editor-title" onClose={onClose} onCancel={(event) => { event.preventDefault(); closeDialog() }}>
+    <dialog ref={dialogRef} className="concert-dialog stage-surface stage-concert-editor" aria-labelledby="concert-editor-title" onClose={onClose} onCancel={(event) => { event.preventDefault(); if (confirmingDiscard) setConfirmingDiscard(false); else requestClose() }}>
       <m.form
         key={concert?.id ?? 'new-concert'}
         ref={formRef}
@@ -367,7 +407,7 @@ export function AddConcertDialog({
           <div>
             <h2 id="concert-editor-title">{recovery?.onSave ? `Fix review for ${concert?.artist}` : readOnlyDraft ? 'Queued review draft' : ratingConcert ? `Review ${concert?.artist}` : concert ? 'Edit concert' : 'Add concert'}</h2>
           </div>
-          <button className="icon-button" type="button" onClick={closeDialog} title="Close" aria-label="Close concert form">
+          <button className="icon-button" type="button" onClick={requestClose} title="Close" aria-label="Close concert form">
             <X size={20} />
           </button>
         </div>
@@ -469,10 +509,11 @@ export function AddConcertDialog({
               const field = formRef.current?.elements.namedItem('status')
               if (field instanceof HTMLSelectElement) {
                 field.value = autoStatusForDate(value)
+                setStatus(field.value)
                 field.dispatchEvent(new Event('input', { bubbles: true }))
               }
             }} /></label>
-            <label className="field"><span>Status</span><Dropdown name="status" label="Status" defaultValue={concert?.status ?? 'Want to Go'} options={STATUS_OPTIONS} onChange={() => { statusTouched.current = true }} /></label>
+            <label className="field"><span>Status</span><Dropdown name="status" label="Status" defaultValue={concert?.status ?? 'Want to Go'} options={STATUS_OPTIONS} onChange={(value) => { statusTouched.current = true; setStatus(value) }} /></label>
             <label className="field field-wide"><span>Venue</span><Combobox name="venue" maxLength={300} suggestions={archiveSuggestions.venues} required defaultValue={concert?.venue} /></label>
           </div>
         </fieldset>
@@ -489,7 +530,7 @@ export function AddConcertDialog({
           </div>
         </details>
 
-        <details className="form-disclosure" open={Boolean(concert)}>
+        <details className="form-disclosure" open={Boolean(concert) || attending}>
           <summary><span>Attendance</span></summary>
           <fieldset className="disclosure-fieldset" id="concert-form-attendance">
           <legend className="sr-only">Attendance</legend>
@@ -498,7 +539,7 @@ export function AddConcertDialog({
               const checked = member.user_id === currentUserId || concert?.attendees.some(
                 (attendee) => attendee.user_id === member.user_id && attendee.attendance_status !== 'Did Not Attend',
               )
-              return <label className="check-field" key={member.user_id}><input name={`attendee-${member.user_id}`} type="checkbox" defaultChecked={checked} /><span>{member.display_name} attended</span></label>
+              return <label className="check-field" key={member.user_id}><input name={`attendee-${member.user_id}`} type="checkbox" defaultChecked={checked} /><span>{member.display_name} {attending ? 'went' : status === 'Cancelled' ? 'was going' : 'is going'}</span></label>
             })}
           </div>
           <div className="field field-wide guest-field">
@@ -548,7 +589,7 @@ export function AddConcertDialog({
 
         </>}
 
-        <details className="form-disclosure" open={ratingConcert || Boolean(reviewDraft)}>
+        <details className="form-disclosure" open={ratingConcert || Boolean(reviewDraft) || attending}>
           <summary><span>Your review{rating.scale !== 100 ? ` · out of ${rating.scale}` : ''}</span></summary>
           <fieldset className="disclosure-fieldset" id="concert-form-review" onChange={(event) => {
             const target = event.target
@@ -615,12 +656,16 @@ export function AddConcertDialog({
         </details>}
 
         {error ? <p className="form-error" role="alert">{error}</p> : null}
-        <div className="dialog-actions">
-          <button className="button button-secondary" type="button" onClick={closeDialog}>{readOnlyDraft ? 'Close' : 'Cancel'}</button>
+        {confirmingDiscard ? <div className="dialog-actions dialog-discard" role="alertdialog" aria-label="Discard your changes?">
+          <strong>Discard your changes?</strong>
+          <button ref={keepEditing} className="button button-secondary" type="button" onClick={() => setConfirmingDiscard(false)}>Keep editing</button>
+          <button className="button button-primary" type="button" onClick={closeDialog}>Discard</button>
+        </div> : <div className="dialog-actions">
+          <button className="button button-secondary" type="button" onClick={requestClose}>{readOnlyDraft ? 'Close' : 'Cancel'}</button>
           {readOnlyDraft
             ? <button className="button button-secondary" type="button" disabled={saving} onClick={() => void recovery?.onDiscard()}>Discard queued draft</button>
             : <button className="button button-primary" type="submit" disabled={saving}>{saving ? 'Saving...' : recovery ? 'Retry review' : ratingConcert ? 'Save review' : concert ? 'Save changes' : 'Save concert'}</button>}
-        </div>
+        </div>}
         </div>
         <aside className="stage-editor-poster" aria-label="Concert preview">
           {imageUrl ? <img src={resizeArtwork(imageUrl, 640)} srcSet={artworkSrcSet(imageUrl, [320, 480, 640])} sizes="330px" alt="" decoding="async" /> : null}

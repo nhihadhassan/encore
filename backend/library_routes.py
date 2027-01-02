@@ -128,6 +128,15 @@ def _store_replay(
     )
 
 
+# Ticket and music services name the same genre differently.
+_GENRE_ALIASES = dict.fromkeys(("hip-hop", "hip hop", "rap", "hip-hop/rap"), "Hip-Hop/Rap")
+
+
+def _genre(value: Any) -> Any:
+    text = _text(value)
+    return _GENRE_ALIASES.get(text.lower(), text) if text else text
+
+
 def _concert_payload(payload: ConcertCreate | ConcertUpdate) -> dict[str, Any]:
     return {
         "artist": payload.artist.strip(),
@@ -135,7 +144,7 @@ def _concert_payload(payload: ConcertCreate | ConcertUpdate) -> dict[str, Any]:
         "concert_date": payload.date.isoformat(),
         "venue": payload.venue.strip(),
         "price": payload.price,
-        "genre": _text(payload.genre),
+        "genre": _genre(payload.genre),
         "projected_rating": payload.projected,
         "seat": _text(payload.seat),
         "status": payload.status,
@@ -325,7 +334,7 @@ def build_library(
                 date=concert["concert_date"],
                 venue=concert["venue"],
                 price=_float(concert.get("price")),
-                genre=concert.get("genre"),
+                genre=_genre(concert.get("genre")),
                 projected=_float(concert.get("projected_rating")),
                 seat=concert.get("seat"),
                 status=concert["status"],
@@ -349,7 +358,7 @@ def build_library(
             venue=concert["venue"],
             status=concert["status"],
             price=Decimal(str(concert["price"])) if concert.get("price") is not None else None,
-            genre=concert.get("genre"),
+            genre=_genre(concert.get("genre")),
             projected_rating=Decimal(str(concert["projected_rating"]))
             if concert.get("projected_rating") is not None
             else None,

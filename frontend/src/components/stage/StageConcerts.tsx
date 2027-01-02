@@ -34,7 +34,7 @@ import type { StageYear } from './StageFilters'
 import { useTileSize, type TileSize } from './tileSize'
 import './stage.css'
 
-import { stageDate, venueName } from './stageDate'
+import { artistName, stageDate, venueName } from './stageDate'
 const palettes = ['#ff7149', '#ad8ff0', '#50cbb8', '#e8a559', '#e985b0']
 
 function ArchiveJump({ toolbar = false }: { toolbar?: boolean }) {
@@ -92,7 +92,7 @@ function ConcertRibbon({
                     })
                   }}
                 >
-                  <span>{concert.artist}</span>
+                  <span>{artistName(concert.artist)}</span>
                   <small>{stageDate(concert.date)}</small>
                   <i aria-hidden="true">✦</i>
                 </button>
@@ -160,10 +160,12 @@ export function StageConcerts({
   const filtered = concerts.filter(
     (c) => selectedYear === 'all' || c.date.startsWith(selectedYear),
   )
+  const todayDate = new Date()
+  const localDate = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, '0')}-${String(todayDate.getDate()).padStart(2, '0')}`
   const byYear = new Map<string, Concert[]>()
   if (chronological && selectedYear === 'all') {
     for (const concert of filtered) {
-      const archiveYear = concert.date.slice(0, 4)
+      const archiveYear = concert.status === 'Want to Go' && concert.date >= localDate ? 'Upcoming' : concert.date.slice(0, 4)
       const group = byYear.get(archiveYear)
       if (group) group.push(concert)
       else byYear.set(archiveYear, [concert])
@@ -182,8 +184,6 @@ export function StageConcerts({
     && concert.attendees.some((attendee) => attendee.user_id === memberId && attendee.attendance_status === 'Attended'),
   ).sort((a, b) => b.date.localeCompare(a.date))
   const reviewIssuesByConcert = new Set(reviewIssues.map(queuedReviewConcertId))
-  const today = new Date()
-  const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
   const needsAttendance = personalConcerts.filter((concert) =>
     concert.status === 'Want to Go' && concert.date < localDate
     && concert.attendees.some((attendee) => attendee.user_id === memberId && attendee.attendance_status === 'Planned'),
@@ -197,6 +197,13 @@ export function StageConcerts({
         {rating.format(score)}{rating.scale !== 100 && <small className="stage-rating-unit">{rating.suffix}</small>}
       </span>
     )
+  }
+  // The whole poster in one name, so nothing shown on it is lost to a screen reader.
+  const describe = ({ artist, date, venue, status, personal_rating: score }: Concert) => {
+    const tier = score == null ? undefined : rating.tier(score)
+    const mark = score == null ? status
+      : `rated ${rating.scale === 100 ? rating.full(score) : rating.accessible(score)}${tier ? `, ${tier.label}` : ''}`
+    return `Open ${artistName(artist)} concert, ${stageDate(date)}, ${venueName(venue)}, ${mark}`
   }
   const featured = selectFeaturedConcert(personalConcerts, localDate)
   const palette =
@@ -256,7 +263,7 @@ export function StageConcerts({
               {needsAttendance.map((concert) => (
                 <li key={concert.id}>
                   <div>
-                    <strong>{concert.artist}</strong>
+                    <strong>{artistName(concert.artist)}</strong>
                     <small>{stageDate(concert.date)} · {venueName(concert.venue)}</small>
                   </div>
                   <button
@@ -286,7 +293,7 @@ export function StageConcerts({
                 return (
                   <li key={concert.id}>
                     <div>
-                      <strong>{concert.artist}</strong>
+                      <strong>{artistName(concert.artist)}</strong>
                       <small>{stageDate(concert.date)} · {venueName(concert.venue)}</small>
                     </div>
                     <button
@@ -313,7 +320,7 @@ export function StageConcerts({
             {selectedYear === 'all' ? 'ENCORE' : selectedYear}
           </span>}
           {filtered.length ? groups.map(([archiveYear, group]) => (
-            <section key={archiveYear} className={archiveYear ? 'stage-archive-year' : undefined} aria-labelledby={archiveYear ? `stage-year-header-${archiveYear}` : undefined}>
+            <section key={archiveYear} className={archiveYear ? `stage-archive-year${archiveYear === 'Upcoming' ? ' stage-archive-upcoming' : ''}` : undefined} aria-labelledby={archiveYear ? `stage-year-header-${archiveYear}` : undefined}>
               {archiveYear && (
                 <div className="stage-archive-year-heading">
                   <h3 id={`stage-year-header-${archiveYear}`}>{archiveYear}</h3>
@@ -323,13 +330,13 @@ export function StageConcerts({
                 <ul className="stage-list">
                   {group.map((concert) => (
                     <li key={concert.id}>
-                      <button type="button" id={`stage-open-${concert.id}`} aria-label={`Open ${concert.artist} concert`} onClick={() => onOpen(concert)}>
+                      <button type="button" id={`stage-open-${concert.id}`} aria-label={describe(concert)} onClick={() => onOpen(concert)}>
                         <span className="stage-list-art">
                           {concert.image
                             ? <img src={resizeArtwork(concert.image, 300)} alt="" loading="lazy" decoding="async" draggable={false} />
                             : <Music2 size={22} aria-hidden="true" />}
                         </span>
-                        <strong>{concert.artist}</strong>
+                        <strong>{artistName(concert.artist)}</strong>
                         <span className="stage-list-venue">{venueName(concert.venue)}</span>
                         <span className="stage-list-date">{stageDate(concert.date)}</span>
                         {mark(concert)}
@@ -353,7 +360,7 @@ export function StageConcerts({
                         type="button"
                         className="stage-poster-open"
                         id={`stage-open-${concert.id}`}
-                        aria-label={`Open ${concert.artist} concert`}
+                        aria-label={describe(concert)}
                         onClick={() => onOpen(concert)}
                       >
                         <span className="stage-poster-image">
@@ -378,7 +385,7 @@ export function StageConcerts({
                           <span className="stage-poster-shade" />
                           {mark(concert)}
                           <strong className="stage-poster-title">
-                            {concert.artist}
+                            {artistName(concert.artist)}
                           </strong>
                         </span>
                         <span className="stage-poster-meta">
@@ -396,7 +403,7 @@ export function StageConcerts({
               <h3>
                 No matching shows.
               </h3>
-              <p>Try another year or clear a filter.</p>
+              <p>{search.trim() ? `Nothing matches “${search.trim()}”. Check the spelling or clear the search.` : 'Try another year or clear a filter.'}</p>
               {search.trim() ? (
                 <button
                   type="button"

@@ -73,6 +73,15 @@ export function useConcertLibrary(scope?: string) {
     refetchOnWindowFocus: true,
   })
 
+  // Show the saved copy at once; the request already under way replaces it.
+  useEffect(() => {
+    let live = true
+    void readSnapshot(scope).then((saved) => {
+      if (live && saved && !queryClient.getQueryData(libraryKey)) queryClient.setQueryData(libraryKey, saved, { updatedAt: 0 })
+    }).catch(() => undefined)
+    return () => { live = false }
+  }, [libraryKey, queryClient, scope])
+
   const refreshPending = useCallback(async () => {
     setOutbox(await listOutbox(scope))
   }, [scope])

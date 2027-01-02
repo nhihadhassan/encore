@@ -4,7 +4,7 @@ import type { Concert } from '../../types'
 import { useCinematicScene } from '../../hooks/useCinematicMotion'
 import { featuredArtworkSrcSet } from '../../lib/artwork'
 import { parseGuests } from '../../lib/guests'
-import { stageDate, venueName } from './stageDate'
+import { artistName, stageDate, venueName } from './stageDate'
 import { Tilt } from './Tilt'
 import './stage.css'
 
@@ -128,7 +128,10 @@ export function StageHero({
   onOpen,
   onAdd,
   children,
+  compact = false,
 }: {
+  /** Home: a short countdown without the ticket, so its own content is in view. */
+  compact?: boolean
   concert?: Concert
   /** Replaces "Up next" or "Last show" above the artist. */
   lead?: string
@@ -137,10 +140,10 @@ export function StageHero({
   children?: ReactNode
 }) {
   const { ref, playing } = useCinematicScene()
-  const parts = concert?.artist.split(/\s+(?:and|&)\s+/i)
+  const parts = concert && artistName(concert.artist).split(/\s+(?:and|&)\s+/i)
   return (
     <section
-      className="stage-hero"
+      className={compact ? 'stage-hero stage-hero-compact' : 'stage-hero'}
       ref={ref}
       data-playing={playing}
       aria-label="Featured concert"
@@ -178,7 +181,7 @@ export function StageHero({
               </span>
             </>
           ) : (
-            concert?.artist || 'Your next show.'
+            (concert ? artistName(concert.artist) : 'Your next show.')
           )}
         </h1>
         {concert ? (
@@ -202,7 +205,7 @@ export function StageHero({
           </button>
         )}
       </div>
-      {concert ? (
+      {concert && !compact ? (
         <Ticket key={concert.id} concert={concert} onOpen={onOpen} />
       ) : null}
       <span className="stage-hero-year" aria-hidden="true">

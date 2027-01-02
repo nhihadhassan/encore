@@ -401,7 +401,7 @@
     display: block;
     margin-bottom: 3px;
     color: var(--text-subtle);
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     content: attr(data-label);
   }

@@ -26,7 +26,7 @@
 }
 .cinema-eyebrow {
   display: block;
-  font: 11px var(--font-data);
+  font: 13px var(--font-data);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -87,7 +87,7 @@
   padding: 8px 11px;
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 0.8125rem;
   min-height: 44px;
   min-width: 44px;
   cursor: pointer;
@@ -183,7 +183,7 @@
   padding: 16px 19px;
 }
 .cinema-ticket-copy small {
-  font: 11px var(--font-data);
+  font: 13px var(--font-data);
   letter-spacing: 0.08em;
 }
 .cinema-ticket-copy strong {
@@ -195,7 +195,7 @@
 }
 .cinema-ticket-copy > span {
   display: block;
-  font-size: 11px;
+  font-size: 0.8125rem;
   line-height: 1.4;
 }
 .cinema-ticket-stub {
@@ -205,7 +205,7 @@
   gap: 15px;
   border-top: 1px dashed #33273d55;
   padding: 12px 19px;
-  font: 11px var(--font-data);
+  font: 13px var(--font-data);
   text-transform: uppercase;
 }
 .cinema-ticket-stub i {
@@ -358,7 +358,7 @@
 .record-room-caption small {
   display: block;
   margin-top: 10px;
-  font: 11px var(--font-data);
+  font: 13px var(--font-data);
   color: var(--text-subtle);
 }
 .cinema-film {

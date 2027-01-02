@@ -50,7 +50,7 @@
   color: var(--paint-orange-93);
   background: #17141bd9;
   box-shadow: 0 8px 24px #0006;
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 650;
   letter-spacing: 0.04em;
   backdrop-filter: blur(12px);
@@ -375,7 +375,7 @@
 .next-concert-countdown span {
   margin-top: 5px;
   color: var(--text-muted);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .filters {
@@ -559,7 +559,7 @@
 
 .rating-badge span {
   margin-top: 5px;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .rating-muted {
@@ -586,7 +586,7 @@
   align-self: flex-end;
   margin-top: 3px;
   color: var(--text-subtle);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .concert-meta {
@@ -1003,7 +1003,7 @@
   place-items: center;
   color: var(--paint-grey-100);
   background: var(--primary);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .artwork-picker {
@@ -1117,7 +1117,7 @@
   gap: 4px;
   color: #003731;
   background: rgba(98, 250, 227, 0.94);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
@@ -1603,7 +1603,7 @@
   gap: 4px;
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -1645,7 +1645,7 @@
 .concert-detail-overlay .detail-tracklist-time {
   color: var(--text-subtle);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .concert-detail-overlay .detail-tracklist-song {
@@ -1663,7 +1663,7 @@
 .concert-detail-overlay .detail-tracklist-song small,
 .concert-detail-overlay .detail-tracklist-segment {
   color: var(--text-subtle);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .concert-detail-overlay .detail-tracklist-segment {
@@ -2479,7 +2479,7 @@
     bottom: 7px;
     min-height: 26px;
     padding: 0 8px;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
   }
 
   .album-shelf-copy strong {
@@ -2528,17 +2528,6 @@
     radial-gradient(circle at 8% 2%, rgba(183, 109, 255, 0.16), transparent 25rem),
     radial-gradient(circle at 92% 18%, rgba(68, 226, 205, 0.1), transparent 30rem),
     var(--bg);
-}
-
-.app::before {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background-image: linear-gradient(rgba(221, 183, 255, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 183, 255, 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-  content: "";
-  pointer-events: none;
-  mask-image: linear-gradient(to bottom, black, transparent 72%);
 }
 
 /* Not dialogs: one made relative opens at the top of the page instead of on screen. */
@@ -2601,7 +2590,7 @@
 .brand-copy p {
   color: var(--text-muted);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .button,
@@ -2658,7 +2647,7 @@
 .stat-label,
 .genre-chip {
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -2883,7 +2872,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--paint-teal-68);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -3241,7 +3230,7 @@
 .stats-weekday span {
   color: var(--text-muted);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -3419,7 +3408,7 @@
 .pulse-card span {
   color: var(--text-muted);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -3528,7 +3517,7 @@
   align-items: center;
   color: var(--text-subtle);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .heatmap-row {
@@ -3551,7 +3540,7 @@
 .heatmap-year {
   color: var(--text-muted);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
@@ -3569,7 +3558,7 @@
     rgba(221, 183, 255, 0.04);
   box-shadow: 0 0 calc(var(--heat, 0) * 22px) rgba(68, 226, 205, 0.22);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   transform: translateZ(calc(var(--heat, 0) * 22px));
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease-out, box-shadow 180ms ease-out;
 }
@@ -3766,7 +3755,7 @@
 .stats-ranking-table th {
   color: var(--text-subtle);
   font-family: var(--font-data);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -4478,7 +4467,7 @@
 
 .detail-facts span {
   color: var(--text-subtle);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .detail-facts strong {
@@ -4713,7 +4702,7 @@ a.detail-setlist:hover {
 
   .heatmap-month-labels {
     margin-left: 48px;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
   }
 
   .heatmap-row {
@@ -4724,7 +4713,7 @@ a.detail-setlist:hover {
   .heatmap-cell {
     min-height: 30px;
     border-radius: 7px;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
   }
 
   .detail-hero {
@@ -4973,7 +4962,7 @@ a.detail-setlist:hover {
   border-radius: 50%;
   color: var(--wrapped-ink);
   background: oklch(0.17 0.08 292 / 0.68);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.17em;
 }
@@ -5588,7 +5577,7 @@ a.detail-setlist:hover {
 
 .wrapped-share-card > span {
   color: var(--wrapped-yellow);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -5944,3 +5933,9 @@ a.detail-setlist:hover {
 @media (max-width: 640px) {
   html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 }
+
+.confirm-dialog { width: min(26rem, calc(100vw - 2rem)); padding: 1.5rem; border: 1px solid var(--border-strong); border-radius: 12px; }
+.confirm-dialog::backdrop { background: #05040acc; }
+.confirm-dialog p { margin: .5rem 0 1.25rem; }
+.confirm-dialog div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; }
+.confirm-dialog button { min-height: 44px; }

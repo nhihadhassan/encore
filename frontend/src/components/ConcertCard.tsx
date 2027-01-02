@@ -4,6 +4,7 @@ import { artworkSrcSet, resizeArtwork } from '../lib/artwork'
 import { useConcertRating } from '../hooks/useConcertRating'
 import { downloadConcertCalendar } from '../lib/exports'
 import type { Concert } from '../types'
+import { artistName } from './stage/stageDate'
 
 interface ConcertCardProps {
   concert: Concert
@@ -51,7 +52,7 @@ export function ConcertCard({ concert, index, onArtwork, onDelete, onEdit, onOpe
           {concert.pending ? <span className="chip pending-chip">Pending sync</span> : null}
         </div>
         <div className="concert-card-head">
-          <div className="concert-title"><h3>{concert.artist}</h3>{concert.tour ? <p title={concert.tour}>{concert.tour}</p> : null}<span className="concert-venue"><MapPin size={14} />{venueName(concert.venue)}</span></div>
+          <div className="concert-title"><h3>{artistName(concert.artist)}</h3>{concert.tour ? <p title={concert.tour}>{concert.tour}</p> : null}<span className="concert-venue"><MapPin size={14} />{venueName(concert.venue)}</span></div>
           <AnimatePresence mode="popLayout" initial={false}><m.div key={concert.personal_rating ?? 'unrated'} className={`rating-badge ${ratingTone(concert.personal_rating)}`} title="Your rating" initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ type: 'spring', stiffness: 380, damping: 30, mass: 0.8 }}><Star size={16} fill="currentColor" aria-hidden="true" /><strong>{concert.personal_rating === null ? 'N/A' : rating.format(concert.personal_rating)}</strong><span>{concert.personal_rating === null ? 'unrated' : rating.suffix}</span>{concert.projected !== null ? <small>Proj {rating.format(concert.projected)}</small> : null}</m.div></AnimatePresence>
         </div>
         <div className="concert-meta"><span><CalendarDays size={16} />{formatDate(concert.date)}</span>{concert.price !== null ? <strong className="concert-price">{formatMoney(concert.price)}</strong> : null}</div>
